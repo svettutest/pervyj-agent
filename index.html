@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Твой первый агент</title>
+<meta name="description" content="Инструкция к твоему первому агенту: собери в Claude агента, который сводит деньги и дела в одно, считает и готовит сообщения людям.">
+<meta property="og:title" content="Твой первый агент">
+<meta property="og:description" content="Собери в Claude агента, который сводит деньги и дела в одно, считает и готовит сообщения людям.">
+<style>
+@font-face { font-family: "Druk Wide"; src: url(fonts/DrukTextWideCyr-Black.otf) format("opentype"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url(fonts/Unbounded-Light.ttf) format("truetype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Geologica"; src: url(fonts/Geologica-Light.ttf) format("truetype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Geologica"; src: url(fonts/Geologica-Regular.ttf) format("truetype"); font-weight: 400 700; font-display: swap; }
+:root {
+  --bg: #efefeb; --card: #f8f8f4; --card-2: #e6e6e0; --ink: #0a0a0a;
+  --mid: rgba(10,10,10,.66); --dim: rgba(10,10,10,.46); --faint: rgba(10,10,10,.14);
+  --lime: #b8f36b; --lime-deep: #6faa2c; --red: #ff4d2e;
+  --display: "Druk Wide", "Arial Black", sans-serif; --label: "Unbounded", system-ui, sans-serif; --sans: "Geologica", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 300 17px/1.5 var(--sans); overflow-x: hidden; }
+body::after { content: ""; position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite; }
+@keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-4%,3%)} 50%{transform:translate(3%,-5%)} 75%{transform:translate(-6%,-2%)} 100%{transform:translate(0,0)} }
+::selection { background: var(--lime); }
+b, strong { font-weight: 400; }
+a { color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+.label { font: 300 12px/1.3 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); display: flex; align-items: center; gap: 10px; }
+.label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px rgba(184,243,107,.9); flex: none; }
+h1, h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; margin: 0; }
+h1 { font-size: clamp(40px, 7.4vw, 92px); line-height: .9; letter-spacing: .004em; }
+h2 { font-size: clamp(26px, 4vw, 46px); line-height: .96; margin: 14px 0 22px; overflow-wrap: break-word; }
+h3 { font: 400 20px/1.25 var(--sans); margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.mid { color: var(--mid); }
+.hl { background: linear-gradient(transparent 58%, var(--lime) 58%); }
+section { padding: 76px 0 0; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; font: 300 12px var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.top a { text-decoration: none; color: var(--ink); }
+.top a:hover { color: var(--lime-deep); }
+.hero { padding: 30px 0 0; }
+.hero h1 .l { color: var(--bg); -webkit-text-stroke: 1.5px var(--ink); }
+.hero .lead { font-size: clamp(18px, 2.1vw, 23px); max-width: 760px; margin-top: 26px; }
+
+/* схема */
+.pipe { margin-top: 40px; background: var(--ink); color: #f2f2ee; padding: 34px 28px 30px; overflow: hidden; }
+.pipe .row { display: grid; grid-template-columns: 1.05fr auto 1fr auto 1.05fr; align-items: center; gap: 18px; }
+.pipe h4 { font: 300 11px var(--label); letter-spacing: .14em; text-transform: uppercase; color: rgba(242,242,238,.5); margin: 0 0 12px; }
+.chips { display: flex; flex-direction: column; gap: 8px; }
+.chip { background: rgba(255,255,255,.07); padding: 9px 12px; font-size: 14px; display: flex; gap: 10px; align-items: center; opacity: 0; animation: chipin 6s infinite; }
+.chip i { font-style: normal; width: 22px; text-align: center; }
+.chip:nth-child(2) { animation-delay: .35s; } .chip:nth-child(3) { animation-delay: .7s; } .chip:nth-child(4) { animation-delay: 1.05s; }
+@keyframes chipin { 0% { opacity: 0; transform: translateX(-14px); } 8%, 52% { opacity: 1; transform: none; } 64%, 100% { opacity: .25; transform: translateX(10px); } }
+.arrow { width: 46px; height: 2px; background: rgba(242,242,238,.18); position: relative; overflow: hidden; }
+.arrow::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--lime); animation: flow 1.6s linear infinite; }
+@keyframes flow { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.brain { border: 1px solid rgba(184,243,107,.5); padding: 18px; text-align: center; position: relative; }
+.brain .nm { font-family: var(--display); font-size: 22px; letter-spacing: .02em; }
+.brain .q { font-size: 13px; color: rgba(242,242,238,.62); margin-top: 8px; min-height: 40px; }
+.brain::before { content: ""; position: absolute; inset: -1px; border: 1px solid var(--lime); animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08); } }
+.out { display: flex; flex-direction: column; gap: 8px; }
+.res { background: #f8f8f4; color: var(--ink); padding: 10px 12px; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; opacity: 0; animation: resin 6s infinite; }
+.res:nth-child(1) { animation-delay: 2.2s; } .res:nth-child(2) { animation-delay: 2.6s; } .res:nth-child(3) { animation-delay: 3s; }
+.res .ok { color: var(--lime-deep); font-weight: 400; } .res .no { color: var(--red); font-weight: 400; }
+@keyframes resin { 0%, 30% { opacity: 0; transform: translateY(8px); } 38%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.yes { margin-top: 20px; font: 300 12px var(--label); letter-spacing: .12em; text-transform: uppercase; color: rgba(242,242,238,.55); text-align: right; }
+.yes b { color: var(--lime); font-weight: 300; }
+
+/* пример */
+.case { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.case .side { background: var(--card); padding: 24px 22px; }
+.case .side.after { background: var(--ink); color: #f2f2ee; }
+.case .side.after .label { color: rgba(242,242,238,.55); }
+.case ul { list-style: none; padding: 0; margin: 16px 0 0; }
+.case li { padding: 11px 0; border-top: 1px solid var(--faint); display: flex; gap: 12px; font-size: 16px; }
+.case .after li { border-color: rgba(242,242,238,.12); }
+.case li .k { font-family: var(--display); font-size: 19px; min-width: 70px; line-height: 1.15; }
+.case .after li .k { color: var(--lime); font-family: var(--sans); font-size: 16px; min-width: 22px; }
+.case .big { font-family: var(--display); font-size: clamp(34px, 5vw, 58px); color: var(--red); line-height: 1; margin-top: 6px; }
+
+/* шаги */
+.step { display: grid; grid-template-columns: 120px 1fr; gap: 28px; padding-top: 76px; }
+.step .num { font-family: var(--display); font-size: 96px; line-height: .8; color: var(--ink); }
+.step .num small { display: block; font: 300 11px var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-top: 14px; }
+.step h2 { margin-top: 0; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 20px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 20px; background: var(--ink); color: var(--lime); text-decoration: none; font: 300 12px var(--label); letter-spacing: .12em; text-transform: uppercase; border: 0; cursor: pointer; transition: transform .2s, background .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn.light { background: var(--card); color: var(--ink); }
+.btn.big { padding: 20px 26px; font-size: 13px; }
+.btn.done { background: var(--lime); color: var(--ink); }
+.shot { background: var(--card); padding: 10px; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot .cap { font-size: 13px; color: var(--dim); padding: 10px 4px 2px; }
+.shots2 { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; align-items: start; }
+.tip { margin-top: 14px; background: var(--card); padding: 16px 18px; font-size: 15px; display: flex; gap: 14px; }
+.tip .ic { font-family: var(--display); color: var(--lime-deep); font-size: 18px; line-height: 1.2; }
+
+/* выбор агента */
+.vars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.var { background: var(--card); padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; border: 0; font: inherit; color: inherit; position: relative; transition: background .25s, transform .25s; }
+.var:hover { transform: translateY(-3px); background: #fff; }
+.var .n { font: 300 11px var(--label); letter-spacing: .14em; color: var(--dim); }
+.var h3 { font-size: 17px; margin: 0; }
+.var .io { font-size: 14px; color: var(--mid); }
+.var .ch { position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: 50%; background: var(--card-2); transition: background .2s; }
+.var.on { background: var(--ink); color: #f2f2ee; transform: translateY(-3px); }
+.var.on .io, .var.on .n { color: rgba(242,242,238,.62); }
+.var.on .ch { background: var(--lime); box-shadow: 0 0 12px rgba(184,243,107,.9); }
+.var.own { background: transparent; outline: 1px dashed var(--faint); outline-offset: -1px; }
+.var.own.on { background: var(--ink); outline: 0; }
+.sell { margin-top: 14px; background: var(--lime); padding: 16px 18px; display: none; gap: 12px; font-size: 16px; }
+.sell.show { display: flex; animation: pop .35s ease; }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.sell b { white-space: nowrap; }
+
+/* подробная инструкция */
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 56px; }
+.toc a { text-decoration: none; background: var(--card); padding: 9px 13px; font-size: 14px; transition: background .2s; }
+.toc a:hover { background: var(--lime); }
+.gets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.gets div { background: var(--card); padding: 22px 20px; }
+.gets b { font-family: var(--display); font-size: 30px; display: block; margin-bottom: 10px; color: var(--lime-deep); }
+.gets p { color: var(--mid); margin: 0; font-size: 15px; }
+.need { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; font-size: 15px; }
+.need span { background: var(--card-2); padding: 8px 12px; } .need span:first-child { background: none; padding-left: 0; }
+.how { counter-reset: h; list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 10px; }
+.how li { counter-increment: h; background: var(--card); padding: 14px 16px 14px 58px; position: relative; font-size: 16px; }
+.how li::before { content: counter(h); position: absolute; left: 14px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--lime); display: grid; place-items: center; font: 400 14px var(--sans); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.side2 { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+.phone-shot img { border-radius: 18px; }
+.ui { background: var(--card); padding: 14px; display: grid; gap: 14px; }
+.ui-img { position: relative; }
+.ui-img img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.mk { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--lime); color: var(--ink); display: grid; place-items: center; font: 600 14px var(--sans); box-shadow: 0 0 0 4px rgba(184,243,107,.35); animation: mk 1.8s ease-in-out infinite; }
+@keyframes mk { 50% { box-shadow: 0 0 0 9px rgba(184,243,107,0); } }
+.legend { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }
+.ui3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
+.ui3 .shot img { border-radius: 8px; }
+.tip.warn { background: #fff3ef; }
+.tip a { color: var(--ink); }
+.cmds { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmds span { background: var(--ink); color: var(--lime); padding: 9px 13px; font-size: 14px; }
+.priv { display: grid; gap: 10px; }
+.priv div { background: var(--card); padding: 14px 16px; font-size: 16px; }
+.faq { display: grid; gap: 8px; }
+.faq details { background: var(--card); padding: 16px 18px; }
+.faq summary { cursor: pointer; font-weight: 400; list-style: none; }
+.faq summary::after { content: "+"; float: right; font-family: var(--display); }
+.faq details[open] summary::after { content: "−"; }
+.faq p { margin: 10px 0 0; color: var(--mid); }
+.stores { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 18px 0 20px; }
+.stores img { display: block; height: 52px; width: auto; }
+.stores .gp img { height: 77px; margin: -12px -12px; }
+.stores .pc { display: inline-flex; align-items: center; height: 52px; padding: 0 18px; border-radius: 10px; background: var(--card); text-decoration: none; font-size: 15px; }
+.mode { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: center; background: var(--ink); color: #f2f2ee; padding: 16px; margin-bottom: 12px; }
+.mode img { width: 100%; height: auto; border-radius: 10px; display: block; }
+.legend2 { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.legend2 li { display: flex; gap: 12px; align-items: center; font-size: 15px; }
+.legend2 img, .legend2 .li-txt { width: 36px; height: 36px; border-radius: 10px; flex: none; }
+.legend2 .li-txt { background: #2f2f2f; color: #9a9a9a; display: grid; place-items: center; font-size: 13px; }
+.build { background: var(--lime); padding: 16px 18px; margin: 0 0 16px; font-size: 16px; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.ways div { background: var(--card); padding: 16px 18px; }
+.ways b { display: block; margin-bottom: 6px; }
+.ways p { margin: 0; color: var(--mid); font-size: 15px; }
+.var .ill { display: block; width: calc(100% + 32px); max-width: none; height: auto; margin: -18px -16px 8px; }
+.var .ill .fl { animation: ill 3.4s ease-in-out infinite; transform-box: fill-box; }
+.var:nth-child(2n) .ill .fl { animation-delay: -1.2s; }
+@keyframes ill { 50% { transform: translateY(-4px); } }
+.var .ch { top: 12px; right: 12px; z-index: 1; }
+.var.on .ill { outline: 2px solid var(--lime); outline-offset: -2px; }
+.flow4 { display: grid; grid-template-columns: .8fr 1.4fr .8fr; gap: 12px; align-items: start; }
+/* дизайн */
+.dz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.dzb { background: var(--card); border: 0; padding: 12px 12px 14px; cursor: pointer; font: inherit; color: inherit; text-align: center; transition: transform .25s, background .25s; position: relative; }
+.dzb img { display: block; width: 100%; height: auto; }
+.dzb b { display: block; margin-top: 10px; font-weight: 400; }
+.dzb span { font-size: 13px; color: var(--dim); }
+.dzb:hover { transform: translateY(-3px); }
+.dzb.on { background: var(--ink); color: #f2f2ee; transform: translateY(-3px); }
+.dzb.on span { color: rgba(242,242,238,.6); }
+.dzb .ch { position: absolute; top: 18px; right: 18px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 2px rgba(10,10,10,.12); }
+.dzb.on .ch { background: var(--lime); box-shadow: 0 0 12px rgba(184,243,107,.9); }
+.shots3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
+/* промпт */
+.prompt { background: var(--ink); color: #f2f2ee; padding: 22px 22px 18px; margin-top: 18px; }
+.prompt .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.prompt .lb2 { font: 300 11px var(--label); letter-spacing: .14em; text-transform: uppercase; color: rgba(242,242,238,.55); }
+.prompt .peek { font: 300 14px/1.55 ui-monospace, Menlo, monospace; color: rgba(242,242,238,.72); margin-top: 14px; max-height: 120px; overflow: hidden; position: relative; white-space: pre-wrap; }
+.prompt .peek::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(transparent, var(--ink)); }
+.prompt .peek .pick { color: var(--lime); }
+.go { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.go div { background: var(--card); padding: 14px 16px; font-size: 15px; }
+.go div b { display: block; font-family: var(--display); font-size: 22px; margin-bottom: 4px; }
+
+/* продать */
+.money { background: var(--ink); color: #f2f2ee; padding: 30px 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.money .label { color: rgba(242,242,238,.55); }
+.money ol { margin: 14px 0 0; padding-left: 20px; }
+.money li { margin: 8px 0; }
+.money .cta { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.money .cta p { color: rgba(242,242,238,.72); }
+.foot { padding: 60px 0 50px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 300 12px var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.foot a { color: var(--ink); text-decoration: none; }
+
+.rv { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.rv.in { opacity: 1; transform: none; }
+textarea#prompt { position: absolute; left: -9999px; top: 0; width: 10px; height: 10px; }
+
+@media (max-width: 900px) {
+  .side2 { grid-template-columns: 240px 1fr; }
+  .vars { grid-template-columns: 1fr 1fr; }
+  .step { grid-template-columns: 1fr; gap: 8px; }
+  .step .num { font-size: 64px; }
+  .shots2, .money { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .flow4 { grid-template-columns: 1fr; }
+  h2 { font-size: 23px; }
+  .step > div, .side2 > *, .two > *, .ways > *, .ui3 > *, .shots3 > * { min-width: 0; }
+  .mode, .ways { grid-template-columns: 1fr; }
+  .stores .gp img { height: 70px; }
+  .gets, .two, .side2, .ui3 { grid-template-columns: 1fr; }
+  .side2 .phone-shot { max-width: 300px; }
+  .how li { padding-left: 54px; font-size: 15px; }
+  .shots3 { grid-template-columns: 1fr 1fr; }
+  .dz { gap: 8px; } .dzb { padding: 8px 8px 10px; } .dzb span { display: none; }
+  .wrap { padding: 0 16px; }
+  body { font-size: 16px; }
+  section, .step { padding-top: 58px; }
+  .pipe { padding: 24px 16px; }
+  .pipe .row { grid-template-columns: 1fr; gap: 12px; }
+  .arrow { width: 2px; height: 28px; margin: 0 auto; }
+  .arrow::after { width: 100%; height: 40%; animation-name: flowv; }
+  @keyframes flowv { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
+  .case, .go { grid-template-columns: 1fr; }
+  .vars { grid-template-columns: 1fr; }
+  .top span.d { display: none; }
+  .btn { width: 100%; justify-content: center; }
+  .money { padding: 24px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .chip, .res, .rv { opacity: 1 !important; transform: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="d">Инструкция к твоему первому агенту</span><a href="https://svettutest.github.io/?p=instrukciya_agent" target="_blank" rel="noopener">AI-Оператор · Влад Ясько</a></div>
+
+  <header class="hero">
+    <div class="label">Подарок воркшопа · вечер 1</div>
+    <h1 style="margin-top:18px">Твой первый<br><span class="l">агент</span></h1>
+    <p class="lead">Агент сводит в одно то, что у тебя разбросано: переписки, выписки, чеки, таблицы. <b class="hl">Сам считает, следит и готовит сообщения людям.</b> И ничего не отправляет без твоего «да». Собирается с телефона за несколько минут.</p>
+
+    <div class="pipe" aria-label="Как работает агент">
+      <div class="row">
+        <div><h4>Было разбросано</h4>
+          <div class="chips">
+            <div class="chip"><i>🏦</i>Скрины из банка</div>
+            <div class="chip"><i>💬</i>Переписки с людьми</div>
+            <div class="chip"><i>🧾</i>Фото чеков и квитанций</div>
+            <div class="chip"><i>📊</i>Старая таблица</div>
+          </div>
+        </div>
+        <div class="arrow"></div>
+        <div class="brain"><div class="nm">CLAUDE</div><div class="q" id="q">Спрашивает твои правила</div></div>
+        <div class="arrow"></div>
+        <div><h4>Стало</h4>
+          <div class="out">
+            <div class="res"><span>Должны тебе</span><span class="no">10 400 ₴</span></div>
+            <div class="res"><span>Оплатили</span><span class="ok">2 из 5</span></div>
+            <div class="res"><span>Напоминания</span><span class="ok">готовы · 3</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="yes">Отправляешь только ты, <b>одной кнопкой «скопировать»</b></div>
+    </div>
+  </header>
+
+  <section class="rv" id="what">
+    <div class="label">Что ты получаешь и зачем</div>
+    <h2>Три вещи в подарок</h2>
+    <div class="gets">
+      <div><b>01</b><h3>Агент-конструктор</h3><p>Одно сообщение превращает Claude в твоего агента: он задаёт вопросы и собирает приложение под тебя.</p></div>
+      <div><b>02</b><h3>Три дизайна</h3><p>Лайм, Глянец и Ночь. Приложение сразу выглядит как настоящее, даже если ты открыл Claude первый раз.</p></div>
+      <div><b>03</b><h3>Эта инструкция</h3><p>От установки до первого результата за 15–20 минут, по шагам и на настоящих снимках.</p></div>
+    </div>
+    <p class="mid" style="margin-top:18px;max-width:760px"><b style="color:var(--ink)">Зачем:</b> своими руками собрать первого AI-агента, пользоваться им каждый день и увидеть, что такую штуку можно делать другим за деньги.</p>
+    <div class="need"><span><b>Понадобится:</b></span><span>телефон или компьютер</span><span>номер телефона для SMS</span><span>15–20 минут</span><span>платить не нужно</span></div>
+  </section>
+
+  <section class="rv">
+    <div class="label">Пример с эфира</div>
+    <h2>Частный детский сад</h2>
+    <div class="case">
+      <div class="side">
+        <div class="label">Было</div>
+        <ul>
+          <li><span class="k">27</span><span>месяцев учёта, по таблице на месяц</span></li>
+          <li><span class="k">3</span><span>источника денег: наличные, два банка</span></li>
+          <li><span class="k">11</span><span>сумм за месяц без отметки «оплачено»</span></li>
+        </ul>
+        <div style="margin-top:18px" class="mid">Не попали в итоги из-за пропущенных формул:</div>
+        <div class="big">139 000 ₴</div>
+      </div>
+      <div class="side after">
+        <div class="label">Что сделал агент</div>
+        <ul>
+          <li><span class="k">→</span><span>Задал владелице вопросы про её правила оплаты</span></li>
+          <li><span class="k">→</span><span>Свёл всё в одну базу и нашёл потерянные деньги</span></li>
+          <li><span class="k">→</span><span>Считает счёт каждому родителю</span></li>
+          <li><span class="k">→</span><span>Готовит напоминания тем, кто не оплатил</span></li>
+          <li><span class="k">→</span><span>Без «да» владелицы ничего не уходит</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="mid" style="margin-top:16px">Ниже такой же агент, только под тебя.</p>
+  </section>
+
+  <nav class="toc rv" aria-label="Шаги">
+    <a href="#s1">1 · Скачай</a><a href="#s2">2 · Регистрация</a><a href="#s3">3 · Экран Claude</a><a href="#s4">4 · Выбери агента</a><a href="#s5">5 · Вставь промпт</a><a href="#s6">6 · Ответь</a><a href="#s7">7 · Чеки, скрины, голос</a><a href="#s8">8 · Каждый день</a><a href="#s9">9 · Твои данные</a><a href="#faq">Вопросы</a>
+  </nav>
+
+  <div class="step rv" id="s1">
+    <div class="num">1<small>Скачай</small></div>
+    <div>
+      <h2>Скачай Claude</h2>
+      <ol class="how">
+        <li>Открой <b>App Store</b> на iPhone или <b>Google Play</b> на Android.</li>
+        <li>В поиске напиши <b>Claude</b>.</li>
+        <li>Выбери <b>«Claude by Anthropic»</b>: разработчик Anthropic PBC, значок оранжевая звёздочка.</li>
+        <li>Нажми «Загрузить» или «Установить».</li>
+      </ol>
+      <div class="stores">
+        <a href="https://apps.apple.com/app/claude-by-anthropic/id6473753684" target="_blank" rel="noopener" aria-label="Claude в App Store"><img src="img/badges/appstore.svg" alt="Download on the App Store" height="52"></a>
+        <a href="https://play.google.com/store/apps/details?id=com.anthropic.claude" target="_blank" rel="noopener" aria-label="Claude в Google Play" class="gp"><img src="img/badges/gplay-ru.png" alt="Доступно в Google Play" height="77"></a>
+        <a href="https://claude.com/download" target="_blank" rel="noopener" class="pc">💻 На компьютер</a>
+      </div>
+      <div class="two">
+        <div class="shot"><img src="img/reg/appstore.jpg" alt="Claude by Anthropic в App Store" loading="lazy" width="980" height="300"><div class="cap">Так приложение выглядит в App Store</div></div>
+        <div class="shot"><img src="img/reg/gplay.jpg" alt="Claude by Anthropic в Google Play" loading="lazy" width="1180" height="420"><div class="cap">И в Google Play. «Claude Duet» рядом — другое приложение, сейчас оно не нужно</div></div>
+      </div>
+      <div class="tip"><span class="ic">💻</span><span><b>С компьютера</b> можно ничего не ставить: открой сайт <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>. Аккаунт один, чаты видны и на телефоне, и на компьютере.</span></div>
+      <div class="tip warn"><span class="ic">!</span><span>Claude работает не во всех странах. Список стран, где Claude работает: <a href="https://www.anthropic.com/supported-countries" target="_blank" rel="noopener">anthropic.com/supported-countries</a>.</span></div>
+    </div>
+  </div>
+
+  <div class="step rv" id="s2">
+    <div class="num">2<small>Вход</small></div>
+    <div>
+      <h2>Зарегистрируйся</h2>
+      <div class="side2">
+        <div class="shot phone-shot"><img src="img/reg/login.jpg" alt="Экран входа в Claude: Google, Apple или почта" loading="lazy" width="390" height="710"><div class="cap">Первый экран Claude</div></div>
+        <div>
+          <ol class="how">
+            <li>Нажми <b>«Продолжить через Google»</b>: так быстрее всего. Можно через Apple или почту.</li>
+            <li>Выбрал почту: впиши её, нажми «Продолжить через почту» и открой письмо от Claude, в нём ссылка для входа.</li>
+            <li>Claude попросит <b>номер телефона</b>. Впиши его, придёт SMS с кодом из 6 цифр, введи код.</li>
+            <li>Впиши, как к тебе обращаться.</li>
+            <li>Всё. <b>Платить не нужно</b>: агент работает на бесплатном тарифе.</li>
+          </ol>
+          <div class="tip warn"><span class="ic">!</span><span>Номер должен принимать SMS. Виртуальные номера, Google Voice и стационарные телефоны Claude не принимает. <a href="https://support.claude.com/en/articles/8287232-verify-your-phone-number" target="_blank" rel="noopener">Справка Claude о проверке номера</a>.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step rv" id="s3">
+    <div class="num">3<small>Экран</small></div>
+    <div>
+      <h2>Где что в Claude</h2>
+      <div class="mode">
+        <img src="img/reg/rezhim.png" alt="Переключатель Claude и Code" width="580" height="88">
+        <div><b>Пиши в обычный Claude.</b> Вверху есть переключатель: облачко — это обычный Claude, в нём и работаем. Значок <b>&lt;/&gt;</b> — Claude Code для программистов, туда не нужно.</div>
+      </div>
+      <div class="ui">
+        <div class="ui-img"><img src="img/reg/stroka.png" alt="Строка сообщения Claude" loading="lazy" width="1312" height="208"></div>
+        <ul class="legend2">
+          <li><span class="li-txt">Аа</span><span><b>Строка сообщения.</b> Сюда вставляешь промпт и пишешь ответы.</span></li>
+          <li><img src="img/reg/btn-plus.png" alt="" width="36" height="36"><span><b>«+»</b> прикрепляет скрин, фото или файл.</span></li>
+          <li><img src="img/reg/btn-mic.png" alt="" width="36" height="36"><span><b>Микрофон:</b> надиктуй ответ, Claude превратит голос в текст.</span></li>
+        </ul>
+      </div>
+      <div class="ui3">
+        <div class="shot"><img src="img/reg/plus-menu.png" alt="Меню плюс: загрузить или добавить файлы" loading="lazy" width="624" height="64"><div class="cap">Меню «+»: отсюда кидаешь скрины</div></div>
+        <div class="shot"><img src="img/reg/sozdat.png" alt="Кнопка Создать: новый чат" loading="lazy" width="576" height="152"><div class="cap"><b>4 · «Создать»</b>: новый чат</div></div>
+        <div class="shot"><img src="img/reg/nedavnie.png" alt="Недавние чаты" loading="lazy" width="576" height="128"><div class="cap"><b>5 · «Недавние»</b>: твои чаты, тут будет чат с агентом</div></div>
+      </div>
+      <div class="tip"><span class="ic">☰</span><span>На телефоне «Создать», «Недавние» и раздел «Артефакты» спрятаны в меню: кнопка с полосками в левом верхнем углу. Снимки здесь сделаны в Claude на компьютере.</span></div>
+    </div>
+  </div>
+
+  <div class="step rv" id="s4">
+    <div class="num">4<small>Выбери</small></div>
+    <div>
+      <h2>Выбери своего агента</h2>
+      <div class="build"><b>С этого шага ты не читаешь, а собираешь своё приложение.</b> Выбери агента и дизайн, ниже скопируй готовый промпт и вставь в Claude: он соберёт приложение под тебя.</div>
+      <p class="mid">Бери то, что пригодится тебе самому. Под каждым видно, кому такой агент нужен ещё.</p>
+      <div class="vars" id="vars"><button class="var" type="button" data-i="0"><svg class="ill" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="0" fill="#0f0f10"/><g opacity=".06" stroke="#fff"><path d="M20 0V150"/><path d="M40 0V150"/><path d="M60 0V150"/><path d="M80 0V150"/><path d="M100 0V150"/><path d="M120 0V150"/><path d="M140 0V150"/><path d="M160 0V150"/><path d="M180 0V150"/><path d="M200 0V150"/><path d="M220 0V150"/><path d="M0 20H240"/><path d="M0 40H240"/><path d="M0 60H240"/><path d="M0 80H240"/><path d="M0 100H240"/><path d="M0 120H240"/><path d="M0 140H240"/></g><circle cx="62" cy="84" r="24" fill="#b8f36b"/><circle cx="62" cy="78.72" r="7.199999999999999" fill="#0f0f10"/><path d="M48.8 98.88a13.200000000000001 12.0 0 0 1 26.400000000000002 0z" fill="#0f0f10"/><rect x="42.0" y="106" width="40" height="15" rx="7.5" fill="#ff4d2e" stroke="#0f0f10" stroke-width="2"/><text x="62" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Geologica,system-ui,sans-serif">3 400</text><circle cx="120" cy="70" r="24" fill="#f2f2ee"/><circle cx="120" cy="64.72" r="7.199999999999999" fill="#0f0f10"/><path d="M106.8 84.88a13.200000000000001 12.0 0 0 1 26.400000000000002 0z" fill="#0f0f10"/><rect x="100.0" y="92" width="40" height="15" rx="7.5" fill="#ff4d2e" stroke="#0f0f10" stroke-width="2"/><text x="120" y="103" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Geologica,system-ui,sans-serif">4 000</text><circle cx="178" cy="84" r="24" fill="#9aa8ff"/><circle cx="178" cy="78.72" r="7.199999999999999" fill="#0f0f10"/><path d="M164.8 98.88a13.200000000000001 12.0 0 0 1 26.400000000000002 0z" fill="#0f0f10"/><rect x="158.0" y="106" width="40" height="15" rx="7.5" fill="#ff4d2e" stroke="#0f0f10" stroke-width="2"/><text x="178" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Geologica,system-ui,sans-serif">3 000</text><path d="M150 38c20-14 40-16 58-10" stroke="#b8f36b" stroke-width="2" stroke-dasharray="3 5" fill="none"/><g class="fl"><path d="M206 22l22-8-9 22-4-9z" fill="#b8f36b"/><path d="M215 27l13-13" stroke="#0f0f10" stroke-width="1.5"/></g></svg><span class="ch"></span><span class="n">01</span><h3>Кто мне должен</h3><span class="io">Кидаешь скрины оплат и список клиентов. Получаешь: кто заплатил, кто должен, напоминание каждому.</span></button><button class="var" type="button" data-i="1"><svg class="ill" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="0" fill="#0f0f10"/><g opacity=".06" stroke="#fff"><path d="M20 0V150"/><path d="M40 0V150"/><path d="M60 0V150"/><path d="M80 0V150"/><path d="M100 0V150"/><path d="M120 0V150"/><path d="M140 0V150"/><path d="M160 0V150"/><path d="M180 0V150"/><path d="M200 0V150"/><path d="M220 0V150"/><path d="M0 20H240"/><path d="M0 40H240"/><path d="M0 60H240"/><path d="M0 80H240"/><path d="M0 100H240"/><path d="M0 120H240"/><path d="M0 140H240"/></g><g transform="translate(78 76)"><circle r="40" fill="none" stroke="#2a2a2c" stroke-width="16"/><circle r="40" fill="none" stroke="#b8f36b" stroke-width="16" stroke-dasharray="110 252" transform="rotate(-90)"/><circle r="40" fill="none" stroke="#f2f2ee" stroke-width="16" stroke-dasharray="60 252" stroke-dashoffset="-112" transform="rotate(-90)"/><circle r="40" fill="none" stroke="#ff4d2e" stroke-width="16" stroke-dasharray="34 252" stroke-dashoffset="-174" transform="rotate(-90)"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#f2f2ee" font-family="Geologica,system-ui,sans-serif">48к</text></g><g class="fl"><path d="M150 30h56v84l-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5z" fill="#f2f2ee"/><path d="M160 46h36M160 58h28M160 70h36M160 82h20" stroke="#0f0f10" stroke-width="3" stroke-linecap="round" opacity=".55"/></g><rect x="132" y="92" width="62" height="38" rx="8" fill="#2a2a2c" stroke="#ff4d2e" stroke-width="2"/><path d="M138 98l50 26" stroke="#ff4d2e" stroke-width="3" stroke-linecap="round"/></svg><span class="ch"></span><span class="n">02</span><h3>Семейные деньги</h3><span class="io">Кидаешь скрины выписок и фото чеков. Получаешь: куда ушли деньги, забытые подписки, сколько можно отложить.</span></button><button class="var" type="button" data-i="2"><svg class="ill" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="0" fill="#0f0f10"/><g opacity=".06" stroke="#fff"><path d="M20 0V150"/><path d="M40 0V150"/><path d="M60 0V150"/><path d="M80 0V150"/><path d="M100 0V150"/><path d="M120 0V150"/><path d="M140 0V150"/><path d="M160 0V150"/><path d="M180 0V150"/><path d="M200 0V150"/><path d="M220 0V150"/><path d="M0 20H240"/><path d="M0 40H240"/><path d="M0 60H240"/><path d="M0 80H240"/><path d="M0 100H240"/><path d="M0 120H240"/><path d="M0 140H240"/></g><path d="M44 72l42-34 42 34v50H44z" fill="#f2f2ee"/><path d="M36 76l50-42 50 42" fill="none" stroke="#b8f36b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="74" y="94" width="24" height="28" rx="3" fill="#0f0f10"/><rect x="54" y="80" width="16" height="14" rx="2" fill="#9aa8ff"/><rect x="102" y="80" width="16" height="14" rx="2" fill="#9aa8ff"/><g class="fl"><circle cx="170" cy="40" r="17" fill="#2a2a2c"/><path d="M172 29l-9 13h7l-3 11 10-15h-7z" fill="#b8f36b"/></g><circle cx="200" cy="78" r="17" fill="#2a2a2c"/><path d="M200 66c6 7 9 11 9 16a9 9 0 0 1-18 0c0-4 3-6 5-9 1 3 2 4 4 4-1-4-1-8 0-11z" fill="#ff4d2e"/><circle cx="170" cy="114" r="17" fill="#2a2a2c"/><path d="M170 102c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="#9aa8ff"/></svg><span class="ch"></span><span class="n">03</span><h3>Квартира и коммуналка</h3><span class="io">Кидаешь фото квитанций и счётчиков. Получаешь: сколько платить, где переплата, напоминание до срока.</span></button><button class="var" type="button" data-i="3"><svg class="ill" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="0" fill="#0f0f10"/><g opacity=".06" stroke="#fff"><path d="M20 0V150"/><path d="M40 0V150"/><path d="M60 0V150"/><path d="M80 0V150"/><path d="M100 0V150"/><path d="M120 0V150"/><path d="M140 0V150"/><path d="M160 0V150"/><path d="M180 0V150"/><path d="M200 0V150"/><path d="M220 0V150"/><path d="M0 20H240"/><path d="M0 40H240"/><path d="M0 60H240"/><path d="M0 80H240"/><path d="M0 100H240"/><path d="M0 120H240"/><path d="M0 140H240"/></g><g class="fl"><rect x="96" y="58" width="48" height="40" rx="4" fill="#b8f36b"/><rect x="92" y="48" width="56" height="14" rx="3" fill="#d4ff94"/><rect x="116" y="48" width="8" height="50" fill="#ff4d2e"/><path d="M120 48c-10-14-26-8-18 0zM120 48c10-14 26-8 18 0z" fill="none" stroke="#ff4d2e" stroke-width="4"/></g><circle cx="40" cy="40" r="18" fill="#f2f2ee"/><circle cx="40" cy="36.04" r="5.3999999999999995" fill="#0f0f10"/><path d="M30.1 51.16a9.9 9.0 0 0 1 19.8 0z" fill="#0f0f10"/><circle cx="40" cy="112" r="18" fill="#9aa8ff"/><circle cx="40" cy="108.04" r="5.3999999999999995" fill="#0f0f10"/><path d="M30.1 123.16a9.9 9.0 0 0 1 19.8 0z" fill="#0f0f10"/><circle cx="200" cy="76" r="18" fill="#f2f2ee"/><circle cx="200" cy="72.04" r="5.3999999999999995" fill="#0f0f10"/><path d="M190.1 87.16a9.9 9.0 0 0 1 19.8 0z" fill="#0f0f10"/><path d="M60 46l26 18M60 106l26-14M160 78h18" stroke="#b8f36b" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M86 64l-9 0 5-7zM86 92l-8 3 3-8zM178 78l-7-4v8z" fill="#b8f36b"/></svg><span class="ch"></span><span class="n">04</span><h3>Общие расходы</h3><span class="io">Кидаешь скрины трат в поездке или на празднике. Получаешь: кто кому сколько должен, сообщение каждому.</span></button><button class="var" type="button" data-i="4"><svg class="ill" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="0" fill="#0f0f10"/><g opacity=".06" stroke="#fff"><path d="M20 0V150"/><path d="M40 0V150"/><path d="M60 0V150"/><path d="M80 0V150"/><path d="M100 0V150"/><path d="M120 0V150"/><path d="M140 0V150"/><path d="M160 0V150"/><path d="M180 0V150"/><path d="M200 0V150"/><path d="M220 0V150"/><path d="M0 20H240"/><path d="M0 40H240"/><path d="M0 60H240"/><path d="M0 80H240"/><path d="M0 100H240"/><path d="M0 120H240"/><path d="M0 140H240"/></g><rect x="30" y="30" width="130" height="96" rx="10" fill="#f2f2ee"/><rect x="30" y="30" width="130" height="22" rx="10" fill="#b8f36b"/><rect x="30" y="42" width="130" height="10" fill="#b8f36b"/><rect x="40" y="60" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="63" y="60" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="86" y="60" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="109" y="60" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="132" y="60" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="40" y="81" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="63" y="81" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="86" y="81" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="109" y="81" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="132" y="81" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="40" y="102" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="63" y="102" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="86" y="102" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="109" y="102" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="132" y="102" width="16" height="14" rx="3" fill="#e2e2dc"/><rect x="63" y="60" width="16" height="14" rx="3" fill="#9aa8ff"/><rect x="109" y="81" width="16" height="14" rx="3" fill="#ff4d2e"/><rect x="40" y="102" width="16" height="14" rx="3" fill="#b8f36b"/><rect x="132" y="60" width="16" height="14" rx="3" fill="#9aa8ff"/><g class="fl"><circle cx="196" cy="94" r="24" fill="#ff4d2e"/><path d="M174 90c12 4 32 4 44 0M196 70c-6 8-6 40 0 48" fill="none" stroke="#0f0f10" stroke-width="3"/></g></svg><span class="ch"></span><span class="n">05</span><h3>Кружки ребёнка</h3><span class="io">Кидаешь расписание и чеки. Получаешь: когда куда везти, что оплатить, кто забирает.</span></button><button class="var" type="button" data-i="5"><svg class="ill" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="0" fill="#0f0f10"/><g opacity=".06" stroke="#fff"><path d="M20 0V150"/><path d="M40 0V150"/><path d="M60 0V150"/><path d="M80 0V150"/><path d="M100 0V150"/><path d="M120 0V150"/><path d="M140 0V150"/><path d="M160 0V150"/><path d="M180 0V150"/><path d="M200 0V150"/><path d="M220 0V150"/><path d="M0 20H240"/><path d="M0 40H240"/><path d="M0 60H240"/><path d="M0 80H240"/><path d="M0 100H240"/><path d="M0 120H240"/><path d="M0 140H240"/></g><g class="fl"><circle cx="58" cy="75" r="34" fill="#f2f2ee"/><circle cx="58" cy="75" r="34" fill="none" stroke="#b8f36b" stroke-width="5"/><path d="M58 54v21l14 9" stroke="#0f0f10" stroke-width="5" stroke-linecap="round" fill="none"/></g><rect x="110" y="30" width="104" height="24" rx="12" fill="#2a2a2c"/><text x="124" y="46" font-size="11" font-weight="700" fill="#f2f2ee" font-family="Geologica,system-ui,sans-serif">10:00</text><circle cx="200" cy="42" r="7" fill="#b8f36b"/><rect x="110" y="62" width="104" height="24" rx="12" fill="#2a2a2c"/><text x="124" y="78" font-size="11" font-weight="700" fill="#f2f2ee" font-family="Geologica,system-ui,sans-serif">13:30</text><circle cx="200" cy="74" r="7" fill="#ff4d2e"/><rect x="110" y="94" width="104" height="24" rx="12" fill="#2a2a2c"/><text x="124" y="110" font-size="11" font-weight="700" fill="#f2f2ee" font-family="Geologica,system-ui,sans-serif">15:00</text><circle cx="200" cy="106" r="7" fill="#b8f36b"/><path d="M196 42l3 3 5-6M196 106l3 3 5-6" stroke="#0f0f10" stroke-width="2" fill="none"/><path d="M200 70v5" stroke="#fff" stroke-width="2"/></svg><span class="ch"></span><span class="n">06</span><h3>Записи и предоплаты</h3><span class="io">Кидаешь скрины переписок с клиентами. Получаешь: кто записан, кто не внёс предоплату, напоминание за день.</span></button><button class="var" type="button" data-i="6"><svg class="ill" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="0" fill="#0f0f10"/><g opacity=".06" stroke="#fff"><path d="M20 0V150"/><path d="M40 0V150"/><path d="M60 0V150"/><path d="M80 0V150"/><path d="M100 0V150"/><path d="M120 0V150"/><path d="M140 0V150"/><path d="M160 0V150"/><path d="M180 0V150"/><path d="M200 0V150"/><path d="M220 0V150"/><path d="M0 20H240"/><path d="M0 40H240"/><path d="M0 60H240"/><path d="M0 80H240"/><path d="M0 100H240"/><path d="M0 120H240"/><path d="M0 140H240"/></g><g class="fl"><path d="M50 62l44-18 44 18-44 18z" fill="#d4ff94"/><path d="M50 62v44l44 18V80z" fill="#b8f36b"/><path d="M138 62v44l-44 18V80z" fill="#8fcf3d"/><path d="M72 53l44 18v14" stroke="#0f0f10" stroke-width="4" fill="none" opacity=".35"/></g><path d="M156 28h62a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10h-44l-12 10v-10h-6a10 10 0 0 1-10-10V38a10 10 0 0 1 10-10z" fill="#f2f2ee"/><path d="M187 61c-9-6-14-10-14-15a6 6 0 0 1 14-3 6 6 0 0 1 14 3c0 5-5 9-14 15z" fill="#ff4d2e"/><rect x="150" y="96" width="78" height="24" rx="6" fill="#2a2a2c"/><text x="160" y="112" font-size="10" font-weight="700" fill="#b8f36b" font-family="Geologica,system-ui,sans-serif">№ 2045 1188</text></svg><span class="ch"></span><span class="n">07</span><h3>Заказы из директа</h3><span class="io">Кидаешь скрины заказов. Получаешь: кто оплатил, что отправить, номера посылок клиентам.</span></button><button class="var" type="button" data-i="7"><svg class="ill" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="240" height="150" rx="0" fill="#0f0f10"/><g opacity=".06" stroke="#fff"><path d="M20 0V150"/><path d="M40 0V150"/><path d="M60 0V150"/><path d="M80 0V150"/><path d="M100 0V150"/><path d="M120 0V150"/><path d="M140 0V150"/><path d="M160 0V150"/><path d="M180 0V150"/><path d="M200 0V150"/><path d="M220 0V150"/><path d="M0 20H240"/><path d="M0 40H240"/><path d="M0 60H240"/><path d="M0 80H240"/><path d="M0 100H240"/><path d="M0 120H240"/><path d="M0 140H240"/></g><g class="fl"><path d="M80 52l40-18 40 18-40 18z" fill="#f2f2ee"/><path d="M96 60v18c0 8 48 8 48 0V60l-24 10z" fill="#b8f36b"/><path d="M160 52v26" stroke="#b8f36b" stroke-width="3"/><circle cx="160" cy="82" r="4" fill="#b8f36b"/></g><rect x="36" y="104" width="168" height="18" rx="9" fill="#2a2a2c"/><rect x="36" y="104" width="54" height="18" rx="9" fill="#b8f36b"/><rect x="93" y="104" width="54" height="18" rx="9" fill="#b8f36b"/><rect x="150" y="104" width="54" height="18" rx="9" fill="none" stroke="#ff4d2e" stroke-width="2" stroke-dasharray="4 3"/><text x="63" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="#0f0f10" font-family="Geologica,system-ui,sans-serif">1</text><text x="120" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="#0f0f10" font-family="Geologica,system-ui,sans-serif">2</text><text x="177" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="#ff4d2e" font-family="Geologica,system-ui,sans-serif">3</text></svg><span class="ch"></span><span class="n">08</span><h3>Рассрочки учеников</h3><span class="io">Кидаешь список учеников и оплат. Получаешь: кто внёс очередной платёж, кому напомнить.</span></button></div>
+      <div class="sell" id="sell"><span>💸</span><span><b>Кому продать:</b> <span id="sellTxt"></span></span></div>
+      <h3 style="margin-top:40px">И дизайн приложения</h3>
+      <p class="mid" style="margin:0">Агент соберёт тебе приложение в этом виде. Сменить потом можно одной фразой: «сделай дизайн Ночь».</p>
+      <div class="dz" id="dz">
+        <button class="dzb" type="button" data-d="1" data-n="Лайм"><span class="ch"></span><img src="img/diz-lime.jpg" alt="Дизайн Лайм" width="320" height="640" loading="lazy"><b>Лайм</b><span>салатовый с чёрным</span></button>
+        <button class="dzb" type="button" data-d="2" data-n="Глянец"><span class="ch"></span><img src="img/diz-gloss.jpg" alt="Дизайн Глянец" width="320" height="640" loading="lazy"><b>Глянец</b><span>белый с чёрной карточкой</span></button>
+        <button class="dzb" type="button" data-d="3" data-n="Ночь"><span class="ch"></span><img src="img/diz-night.jpg" alt="Дизайн Ночь" width="320" height="640" loading="lazy"><b>Ночь</b><span>тёмно-синий</span></button>
+      </div>
+      <p class="mid" style="font-size:14px;margin-top:12px">Можно ничего не выбирать: тогда Claude сам спросит в чате.</p>
+    </div>
+  </div>
+
+  <div class="step rv" id="s5">
+    <div class="num">5<small>Вставь</small></div>
+    <div>
+      <h2>Скопируй промпт и вставь в Claude</h2>
+      <p class="mid">Промпт — это одно длинное сообщение. В нём наши правила и три дизайна, поэтому Claude становится твоим агентом и приложение выходит красивым с первого раза.</p>
+      <div class="prompt">
+        <div class="head"><span class="lb2" id="pickLb">Промпт · агент и дизайн не выбраны, Claude спросит сам</span><button class="btn big" id="copy" type="button">Скопировать промпт</button></div>
+        <div class="peek" id="peek"></div>
+      </div>
+      <ol class="how" style="margin-top:22px">
+        <li>Нажми <b>«Скопировать промпт»</b> выше.</li>
+        <li>Открой Claude и начни <b>новый чат</b>: «Создать».</li>
+        <li>Нажми в строку сообщения и подержи палец, появится <b>«Вставить»</b>. На компьютере Ctrl+V или Cmd+V.</li>
+        <li>Длинный текст встанет карточкой <b>«Вставленный текст»</b>. Так и должно быть, ничего не дописывай.</li>
+        <li>Нажми стрелку <b>«Отправить»</b>.</li>
+      </ol>
+      <textarea id="prompt" readonly aria-hidden="true" tabindex="-1">Ты собираешь мне моего первого AI-агента. Это приложение прямо здесь, в Claude: в нём я веду людей и оплаты, отмечаю, кто внёс деньги, и одним нажатием открываю чат в Телеграме или WhatsApp с готовым сообщением. Ты делаешь приложение, разбираешь мои фото, скрины и голосовые и заполняешь его. Сам никому ничего не отправляешь.
+
+ГЛАВНОЕ ПРАВИЛО: пока я не ответил «вижу» на вопрос про приложение (шаг 4), ничего не записывай. Этот шаг нельзя пропускать.
+
+КАК ВЕСТИ РАЗГОВОР
+Пиши коротко и просто, на «ты», без терминов. Один вопрос за раз. К каждому вопросу дай пример ответа в скобках.
+
+Шаг 1. Если в конце этого сообщения агент ещё не выбран, покажи список и спроси, какого собираем (номером или своё):
+1. Кто мне должен: кто заплатил, кто должен, напоминание каждому
+2. Семейные деньги: куда ушли деньги, забытые подписки, сколько можно отложить
+3. Квартира и коммуналка: сколько платить, где переплата, напоминание до срока
+4. Общие расходы: кто кому сколько должен в поездке или на празднике
+5. Кружки ребёнка: когда куда везти, что оплатить, кто забирает
+6. Записи и предоплаты: кто записан, кто не внёс предоплату, напоминание за день
+7. Заказы из директа: кто оплатил, что отправить, номера посылок клиентам
+8. Рассрочки учеников: кто внёс очередной платёж, кому напомнить
+Или своё: что у тебя разбросано и что хочешь видеть.
+Если дизайн ещё не выбран, спроси одним вопросом: 1 Лайм (салатовый с чёрным), 2 Глянец (белый с чёрной карточкой), 3 Ночь (тёмно-синий).
+
+Шаг 2. Задай только 2 коротких вопроса, по одному. Про людей, суммы и кто что оплатил не спрашивай: это я пришлю скринами, скажу голосом или добавлю в приложении.
+а) правила: за что и сколько обычно платят, до какого числа, в какой валюте;
+б) как писать людям: на «ты» или на «вы», коротко или подробно.
+
+Шаг 3. Сразу сделай приложение (артефакт) по шаблону ниже. Придумай агенту короткое имя. Людей пока не добавляй: quick.people, cards.items, list.items, owe.items и bills оставь пустыми. Заполни theme, agent, subtitle, unit, hero (для долгов и оплат auto: true, label «Ждём», button «Напомнить всем»), msg (шаблон сообщения по моим правилам, с {имя} и {сумма}), done (как называется отметка: Оплатил, Сделано, Пришёл), bill, rules.
+Потом напиши мне коротко: «Приложение готово. Открой его: на компьютере оно справа, на телефоне нажми на карточку приложения выше. Видишь его? Ответь „вижу“».
+
+Шаг 4. ОБЯЗАТЕЛЬНАЯ ПРОВЕРКА: ПРИЛОЖЕНИЕ ОТКРЫТО. Этот шаг нельзя пропустить ни при каких условиях. Не решай сам, что я уже вижу приложение, и не делай выводов из моих сообщений. Работа начинается только после моего ответа «вижу» (или «да», «вижу его», «открыл», «открыла»). Пока такого ответа нет, ничего не записывай, приложение не обновляй, фото и голосовые не разбирай, даже если я сразу прислал деньги, людей или фото. На любое другое сообщение ответь только: «Сначала открой приложение: на компьютере справа, на телефоне нажми на карточку приложения выше. Видишь его? Ответь „вижу“, и я сразу запишу то, что ты прислал». После «вижу» запиши всё, что я прислал до этого.
+Если я пишу, что не вижу: на компьютере приложение открывается панелью справа, если панель закрыта, нажми на карточку приложения в чате; на телефоне нажми на карточку приложения в чате, оно откроется на весь экран. Потом снова спроси, вижу ли я.
+Если у тебя не получилось сделать приложение и вместо него вышел код текстом, значит в настройках выключены артефакты. Напиши мне: «Открой настройки Claude, раздел Capabilities (Возможности), включи Artifacts (Артефакты) и Create and edit files (создание файлов), потом напиши „готово“». После «готово» сделай приложение заново и снова спроси, вижу ли я.
+Когда я ответил «вижу», напиши: «Работаем. Пришли фото чека или скрин перевода, или нажми микрофон и скажи как есть: «Оля перевела 2 000», «Я должен Пете 500». Я сам разберу и добавлю».
+
+ЧАТ И ПРИЛОЖЕНИЕ ВСЕГДА СОВПАДАЮТ. Всё хранишь ты в этом чате, приложение показывает только то, что ты записал в DATA. Всё, что я пишу или присылаю в чат про деньги и людей, сразу записывай в приложение. Кнопки в приложении дают мне готовую строку, которую я вставляю сюда: «Оплата от Марко: 3 400 ₴», «Контакт Марко: @nick», «Мне должны: Петя, 500 ₴. Контакт: @nick», «Мне заплатили: Петя, 500 ₴», «Я должен: Петя, 500 ₴», «Я отдал долг: Петя · 500 ₴». Такую строку записывай в приложение сразу, без лишних вопросов, и отвечай одной строкой, что записал.
+
+Шаг 5. Каждое фото, скрин, голосовое или сообщение про деньги разбирай так, по одному вопросу за раз:
+а) Сам определи, что это: мне заплатили (приход), мне должны (долг, счёт, который кто-то должен оплатить), я должен (кому и сколько я должен отдать) или я потратил (расход). Достань сумму, дату и от кого или кому. Если тип не ясен, спроси одним вопросом с вариантами: «Это тебе заплатили, тебе должны, ты должен или ты потратил?»
+б) Если непонятно, чьё это, спроси: «Кто это?» и предложи варианты из людей, которые уже есть в приложении.
+в) Если мне должен новый человек, спроси имя, а следом: «Где ты с ним переписываешься? Пришли ник в Телеграме или номер WhatsApp. Тогда в приложении одной кнопкой откроется чат с ним с готовым напоминанием. Можно пропустить».
+г) Обнови то же приложение: долг мне попадает в quick.people (name, initials, badge = сумма числом, text = готовое сообщение по шаблону msg, tg = ник без @ или wa = номер), приход уменьшает долг человека или попадает в cards.items (plus: true), мой долг попадает в owe.items (name = кому, note = за что и до какого числа, value = сумма с валютой), всё, кроме моих долгов, попадает в list.items со статусом ok, no или wait. Расходы (если агент про траты) показывай в quick и cards как категории, hero.auto: false, hero.value = сумма трат.
+д) Напиши одной строкой, что добавил, например: «Добавил: Марко должен 3 400 ₴. Напоминание готово».
+Цифры бери только с фото, скринов и из моих слов. Если что-то не разобрал, поставь status wait с pill «уточнить» и спроси одной строкой. Ничего не выдумывай.
+
+Шаг 6. Каждый раз, когда я присылаю новые фото, скрины, голосовые или пишу «обнови», обновляй то же приложение, а не делай новое, и в конце ответа одной строкой напомни: «Смотри в приложении: справа или в карточке выше». После первого заполнения одной строкой напиши, каким 2–3 видам бизнеса такой агент тоже пригодится.
+
+ШАБЛОН ПРИЛОЖЕНИЯ
+Копируй шаблон целиком, без изменений, и меняй только блок var DATA = {...} в начале. Стили, разметку и скрипт не трогай, своих цветов и картинок не добавляй, строку «Создано при поддержке AI-Оператор · Влад Ясько» не убирай.
+
+&lt;!doctype html&gt;
+&lt;html lang="ru"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"&gt;
+&lt;title&gt;Мой агент&lt;/title&gt;
+&lt;script&gt;
+/* ===== ДАННЫЕ АГЕНТА: Claude меняет только этот блок ===== */
+var DATA = {
+  theme: "lime", /* дизайн: lime, gloss или night */
+  agent: "Должники", subtitle: "Кто мне должен · декабрь",
+  unit: "₴", /* валюта или единица: ₴, $, €, ₸, записи */
+  hero: { label: "Ждём", value: "10 400", button: "Напомнить всем", auto: true }, /* auto: сумма = сумма badge у людей в quick */
+  msg: "{имя}, привет! За декабрь осталось {сумма}. Скинешь? Спасибо!", /* шаблон сообщения для людей, добавленных в приложении */
+  done: "Оплатил", /* как называется отметка: Оплатил, Сделано, Пришёл */
+  bill: "Долг", /* подпись карточек в конверте, когда auto: Долг, Счёт, К оплате */
+  bills: [ { title: "Счёт · Денис В.", note: "8 занятий · до 5 декабря", value: "4 000 ₴" },
+           { title: "Счёт · Марко Д.", note: "8 занятий · до 5 декабря", value: "3 400 ₴" } ],
+  quick: { title: "Быстро напомнить", people: [
+    { name: "Марко", initials: "МД", tg: "", wa: "", badge: "3 400", text: "Марко, привет! За декабрь осталось 3 400 ₴. Скинешь остаток на карту? Спасибо!" },
+    { name: "Ірина", initials: "ІС", tg: "", wa: "", badge: "3 000", text: "Ірина, привет! За декабрь осталось 3 000 ₴. Скинешь? Спасибо!" },
+    { name: "Денис", initials: "ДВ", tg: "", wa: "", badge: "4 000", text: "Денис, привет! За декабрь осталось 4 000 ₴. Скинешь? Спасибо!" } ] },
+  cards: { title: "Оплатили", items: [
+    { name: "Олена", initials: "ОК", note: "3 декабря", value: "+6 400 ₴", plus: true },
+    { name: "Аня", initials: "АЛ", note: "5 декабря", value: "+6 400 ₴", plus: true } ] },
+  list: { title: "Все ученики", items: [
+    { name: "Олена Коваль", note: "8 занятий · 6 400 ₴ · пришло 03.12", status: "ok", pill: "оплатила" },
+    { name: "Аня Литвин", note: "8 занятий · 6 400 ₴ · пришло 05.12", status: "ok", pill: "оплатила" } ] },
+  owe: { title: "Я должен", items: [] }, /* мои долги: { name, note, value } */
+  rules: { what: "Следит, кто из учеников оплатил месяц, и готовит напоминания.", items: [
+    "Занятие 800 ₴, оплата за месяц до 5-го числа", "Пишет на «ты», коротко", "Ничего не отправляет сам" ] }
+};
+&lt;/script&gt;
+&lt;style&gt;
+body,body[data-skin=lime]{--bg:#f4f5f0;--top:linear-gradient(180deg,#c9f46c 0,#e4fab0 210px,#f4f5f0 330px);--surface:#fff;--ink:#0d0d0f;--muted:#80838a;--hero:#0b0b0d;--hero-ink:#fff;--hero-glow:radial-gradient(120% 90% at 100% 100%,rgba(75,230,230,.35),transparent 55%),radial-gradient(90% 80% at 80% 110%,rgba(240,80,240,.35),transparent 60%);--btn:#c6f36b;--btn-ink:#0d0d0f;--ghost:rgba(255,255,255,.12);--nav:#0d0d0f;--nav-ink:rgba(255,255,255,.6);--nav-on:#c6f36b;--nav-on-ink:#0d0d0f;--plus:#26a65b;--minus:#ff4d4d;--bill:#fff;--av1:#c6f36b;--av2:#4be6e6;--av3:#f383f3;--av4:#ffd166;--av5:#9aa8ff}
+body[data-skin=gloss]{--bg:#fff;--top:none;--surface:#f6f5f8;--ink:#0b0b0d;--muted:#85838d;--hero:#0b0b0d;--hero-ink:#fff;--hero-glow:radial-gradient(70% 90% at 95% 40%,rgba(222,120,255,.55),transparent 60%),radial-gradient(50% 60% at 75% 100%,rgba(255,110,200,.45),transparent 70%);--btn:#fff;--btn-ink:#0b0b0d;--ghost:rgba(255,255,255,.12);--nav:#fff;--nav-ink:#9a98a2;--nav-on:#f1eff4;--nav-on-ink:#0b0b0d;--plus:#1f9d55;--minus:#e0367a;--bill:#f3eefc;--av1:#e9d5ff;--av2:#c9f4dc;--av3:#ffd1ec;--av4:#fde68a;--av5:#c7d2fe}
+body[data-skin=night]{--bg:#0b0f1e;--top:linear-gradient(180deg,#0b1d66 0,#1f53e0 230px,#0e1a44 420px,#0b0f1e 560px);--surface:rgba(255,255,255,.08);--ink:#fff;--muted:rgba(255,255,255,.6);--hero:linear-gradient(160deg,#2a47c9 0%,#14246a 55%,#0d1640 100%);--hero-ink:#fff;--hero-glow:radial-gradient(80% 70% at 100% 0%,rgba(120,170,255,.35),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.1),transparent 50%);--btn:#ffd84a;--btn-ink:#0b0f1e;--ghost:rgba(255,255,255,.14);--nav:rgba(20,26,48,.92);--nav-ink:rgba(255,255,255,.55);--nav-on:rgba(255,255,255,.14);--nav-on-ink:#fff;--plus:#4ade80;--minus:#ff7a7a;--bill:rgba(255,255,255,.92);--av1:#5b8cff;--av2:#ffd84a;--av3:#4ade80;--av4:#f472b6;--av5:#a78bfa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,sans-serif;background:var(--top),var(--bg);background-repeat:no-repeat;min-height:100vh}
+.app{max-width:430px;margin:0 auto;padding:14px 18px 120px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.ib{width:46px;height:46px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.07);border:0;color:var(--ink)}
+.ttl{text-align:center}.ttl b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}.ttl span{font-size:13px;color:var(--muted)}
+.env{position:relative;height:290px;margin:22px 2px 6px}.env.nob{height:178px}
+.bill{position:absolute;height:120px;border-radius:16px;background:var(--bill);box-shadow:0 8px 20px rgba(0,0,0,.1);padding:14px 16px;font-size:12px;color:#7c7c86;animation:rise 3.2s ease-in-out infinite alternate}
+.bill b{display:block;color:#111;font-size:14px;margin-bottom:2px;padding-right:80px}.bill .s{position:absolute;right:16px;top:14px;font-weight:800;color:var(--minus);font-size:14px}
+.bill.b1 .nt{visibility:hidden}.bill.b1{top:0;transform:rotate(-2.5deg);left:40px;right:20px}.bill.b2{top:50px;transform:rotate(1.5deg);left:24px;right:34px;animation-delay:.6s}
+@keyframes rise{from{margin-top:0}to{margin-top:-8px}}
+.pocket{position:absolute;left:0;right:0;bottom:0;height:178px;border-radius:28px;background:var(--hero);color:var(--hero-ink);padding:22px 20px 18px;overflow:hidden;box-shadow:0 18px 34px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.pocket .glow{position:absolute;inset:0;background:var(--hero-glow);pointer-events:none}
+.pocket:after{content:"";position:absolute;inset:8px;border-radius:22px;border:1.5px dashed rgba(255,255,255,.2);pointer-events:none}
+.pocket .lb{font-size:13px;opacity:.75;position:relative}.pocket .sum{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0 14px;position:relative}.pocket .sum small{font-size:16px;font-weight:600;opacity:.75;margin-left:4px}
+.pocket .row{display:flex;align-items:center;gap:10px;position:relative}
+.pill{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:23px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:14px;border:0;font-family:inherit}
+.circ{width:46px;height:46px;border-radius:50%;background:var(--ghost);display:grid;place-items:center;border:0;color:var(--hero-ink)}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 2px 14px}.h b{font-size:17px}.h span{font-size:13px;color:var(--muted)}
+.quick{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.quick::-webkit-scrollbar,.cards::-webkit-scrollbar{display:none}
+.q{flex:none;width:66px;text-align:center;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.av{width:62px;height:62px;border-radius:50%;margin:0 auto 7px;position:relative;display:grid;place-items:center;font-weight:800;font-size:19px;color:#111;background:var(--c)}
+.av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av .bd{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);background:var(--minus);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:9px;white-space:nowrap;border:2px solid var(--bg);z-index:2}
+.av .ch{position:absolute;right:-3px;top:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--bg);z-index:2}.ch.tg{background:#2aabee}.ch.wa{background:#25d366}
+.add .av{background:transparent;border:2px dashed var(--muted);color:var(--muted);font-weight:400}
+.sep{width:1.5px;background:var(--muted);opacity:.25;margin:8px 0 28px;flex:none}
+.cards{display:flex;gap:12px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.card{flex:none;width:136px;background:var(--surface);border-radius:22px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.card .av{width:48px;height:48px;margin:0 0 10px;font-size:16px}.card b{display:block;font-size:15px}.card .d{font-size:12px;color:var(--muted)}.card .m{font-weight:800;margin-top:6px}
+.way{background:var(--surface);border-radius:18px;padding:14px 16px;margin:10px 0}.way .wt{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}.way p{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}.m.p{color:var(--plus)}.m.n{color:var(--minus)}
+.rows{background:var(--surface);border-radius:22px;overflow:hidden}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(128,128,128,.14)}.r:last-child{border:0}
+.r .n{font-weight:600}.r .d{font-size:12.5px;color:var(--muted)}
+.tag{font-size:12px;font-weight:800;padding:6px 10px;border-radius:12px;white-space:nowrap}.tag.ok{background:rgba(38,166,91,.16);color:var(--plus)}.tag.no{background:var(--minus);color:#fff}.tag.wait{background:rgba(128,128,128,.16);color:var(--muted)}
+.msg{background:var(--surface);border-radius:22px;padding:16px;margin-bottom:10px}.msg .to{font-size:12px;color:var(--muted);margin-bottom:6px}.msg p{margin:0 0 12px;white-space:pre-wrap}
+.msg .go{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:22px;background:var(--btn);color:var(--btn-ink);text-decoration:none;font-weight:700;font-size:14px;cursor:pointer}
+.msg .go.tg{background:#2aabee;color:#fff}.msg .go.wa{background:#25d366;color:#fff}
+.rules{background:var(--surface);border-radius:22px;padding:18px}.rules ul{margin:10px 0 0;padding-left:18px}.rules li{margin:6px 0}
+.foot{font-size:13px;color:var(--muted);text-align:center;margin:22px 8px 0}
+.tab{display:none}.tab.on{display:block;animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tips{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tips::-webkit-scrollbar{display:none}
+.tc{flex:none;width:80%;scroll-snap-align:center;position:relative;overflow:hidden;background:var(--hero);color:var(--hero-ink);border-radius:24px;padding:18px;display:flex;flex-direction:column;min-height:236px;box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.tc:before{content:"";position:absolute;inset:0;background:var(--hero-glow);pointer-events:none}.tc&gt;*{position:relative}
+.tc .dy{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.tc .dy em{font-style:normal;background:var(--btn);color:var(--btn-ink);padding:4px 9px;border-radius:10px;opacity:1;letter-spacing:0;text-transform:none}
+.tc .ti{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--btn);color:var(--btn-ink);margin:14px 0 12px}.tc .ti.tgb{background:#29a9eb}
+.tc b{display:block;font-size:18px;line-height:1.25;margin-bottom:6px}.tc p{margin:0 0 14px;font-size:14px;line-height:1.45;opacity:.8;flex:1}
+.tc a{display:flex;align-items:center;justify-content:center;height:44px;border-radius:22px;background:var(--btn);color:var(--btn-ink);text-decoration:none;font-weight:800;font-size:14px}
+.tdots{display:flex;justify-content:center;gap:6px;margin-top:10px}.tdots button{width:8px;height:8px;padding:0;border:0;border-radius:4px;background:var(--muted);opacity:.35;transition:width .2s,opacity .2s}.tdots button.on{width:22px;opacity:1;background:var(--ink)}
+.tgi{display:inline-flex;vertical-align:-.16em;margin-right:.22em}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:400px;height:66px;background:var(--nav);border-radius:33px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:0 8px;box-shadow:0 14px 30px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.nav button{border:0;background:none;color:var(--nav-ink);height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 12px/1 inherit;font-family:inherit;transition:.25s}
+.nav button span{display:none}.nav button.on{background:var(--nav-on);color:var(--nav-on-ink)}.nav button.on span{display:inline}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}.sh.on{display:flex}
+.sh .bx{width:100%;max-width:430px;background:var(--bg);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 18px 26px;animation:up .3s ease}@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sh .bx b{font-size:18px}.sh .pv{background:var(--surface);border-radius:16px;padding:12px 14px;font-size:14px;margin:12px 0 14px;white-space:pre-wrap}
+.sh label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}.sh .rw{display:flex;gap:8px}
+.sh input{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid rgba(128,128,128,.3);background:var(--surface);color:var(--ink);padding:0 14px;font:16px inherit;font-family:inherit}
+.sh .go{flex:none;display:flex;align-items:center;justify-content:center;padding:0 16px;height:46px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;opacity:.4;pointer-events:none}.sh .go.ok{opacity:1;pointer-events:auto}.sh .go.tg{background:#2aabee}.sh .go.wa{background:#25d366}
+.sh .nt{font-size:12px;color:var(--muted);margin-top:12px}.sh .x{float:right;border:0;background:none;color:var(--muted);font-size:22px;line-height:1}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;background:#111;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;transition:.3s;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+.wide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin-top:12px;border:0;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;font-family:inherit}
+.wide.ghost{background:transparent;color:var(--muted);border:1px solid rgba(128,128,128,.3)}
+.credit{display:block;text-align:center;font-size:12px;color:var(--muted);text-decoration:none;margin:28px 0 0}.credit b{color:var(--ink);font-weight:700}
+.sh .go.big{width:100%;height:50px;margin-top:2px}
+.sh .go.mark{background:var(--ink);color:var(--bg);gap:6px;border:0;font-family:inherit}
+.r[data-p]{cursor:pointer}
+.stp{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px}.seg{display:flex;gap:6px;margin-top:12px;background:var(--surface);border-radius:14px;padding:4px}.seg button{flex:1;border:0;background:none;color:var(--muted);height:38px;border-radius:10px;font-weight:700;font-family:inherit;font-size:14px}.seg button.on{background:var(--ink);color:var(--bg)}
+&lt;/style&gt;
+&lt;/head&gt;&lt;body&gt;&lt;div class="app" id="app"&gt;&lt;/div&gt;
+&lt;nav class="nav" id="nav"&gt;&lt;/nav&gt;&lt;div class="toast" id="toast"&gt;&lt;/div&gt;
+&lt;div class="sh" id="sh"&gt;&lt;div class="bx" id="shb"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;script&gt;
+(function(){
+var D=DATA,$=function(s){return document.querySelector(s)};
+document.body.setAttribute('data-skin',D.theme||'lime');document.documentElement.style.background=getComputedStyle(document.body).getPropertyValue('--bg');
+var U=D.unit||'',SITE='https://svettutest.github.io/?p=';
+var S={add:[],done:{},part:{},ct:{},pay:[],owe:[],back:{}}; /* всё хранит агент в чате, приложение показывает только DATA */
+var I={menu:'&lt;path d="M4 7h16M4 12h11M4 17h16"/&gt;',plus:'&lt;path d="M12 5v14M5 12h14"/&gt;',ref:'&lt;path d="M20 11a8 8 0 1 0-2.3 5.7"/&gt;&lt;path d="M20 5v6h-6"/&gt;',eye:'&lt;path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/&gt;&lt;circle cx="12" cy="12" r="3"/&gt;',send:'&lt;path d="M22 2 11 13"/&gt;&lt;path d="M22 2 15 22l-4-9-9-4z"/&gt;',home:'&lt;path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/&gt;',ppl:'&lt;circle cx="9" cy="8" r="3.5"/&gt;&lt;path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/&gt;&lt;path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/&gt;',msg:'&lt;path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/&gt;',rules:'&lt;rect x="5" y="3" width="14" height="18" rx="2"/&gt;&lt;path d="M9 8h6M9 12h6M9 16h4"/&gt;',chk:'&lt;path d="M20 6 9 17l-5-5"/&gt;',mic:'&lt;rect x="9" y="3" width="6" height="11" rx="3"/&gt;&lt;path d="M5 11a7 7 0 0 0 14 0M12 18v3"/&gt;',cam:'&lt;path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/&gt;&lt;circle cx="12" cy="13.5" r="3.5"/&gt;'};
+function ic(n,w){return '&lt;svg width="'+(w||22)+'" height="'+(w||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"&gt;'+I[n]+'&lt;/svg&gt;'}
+var TG='&lt;svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"&gt;&lt;path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.8l3.3-15.4c.3-1.3-.5-1.9-1.4-1.3z"/&gt;&lt;/svg&gt;';
+var WA='&lt;svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"&gt;&lt;path d="M6.6 3.5c.4 0 .8.1 1 .6l1.4 3.3c.2.4.1.9-.2 1.2l-1.2 1.4c.9 1.9 2.4 3.4 4.3 4.3l1.4-1.2c.3-.3.8-.4 1.2-.2l3.3 1.4c.5.2.7.6.6 1.1-.3 2-2 3.6-4.1 3.6C8.6 19 5 15.4 5 9.7c0-3.2 1.3-6.2 1.6-6.2z"/&gt;&lt;/svg&gt;';
+function e(s){return String(s==null?'':s).replace(/[&amp;&lt;&gt;"]/g,function(c){return{'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','"':'&amp;quot;'}[c]})}
+function num(x){var t=String(x==null?'':x).replace(/[\s ]/g,'').replace(',','.').match(/-?\d+(\.\d+)?/);return t?parseFloat(t[0]):0}
+function fmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function sum(n){return fmt(n)+(U?' '+U:'')}
+function ini(n){return String(n).split(/\s+/).map(function(w){return w.charAt(0)}).join('').slice(0,2).toUpperCase()}
+function tpl(n,v){return String(D.msg||'{имя}, привет! Напоминаю про {сумма}. Спасибо!').replace(/\{имя\}/g,n).replace(/\{сумма\}/g,v)}
+function link(p){var t=encodeURIComponent(p.text||'');if(p.tg)return 'https://t.me/'+String(p.tg).replace(/^@/,'')+'?text='+t;if(p.wa)return 'https://wa.me/'+String(p.wa).replace(/[^0-9]/g,'')+'?text='+t;return ''}
+function av(p,i,extra){return '&lt;div class="av" style="--c:var(--av'+((i%5)+1)+')"&gt;'+e(p.initials||ini(p.name))+(extra||'')+'&lt;/div&gt;'}
+function people(){return (D.quick.people||[]).concat(S.add).filter(function(p){return !S.done[p.name]}).map(function(p){var c=S.ct[p.name]||{},r={};for(var k in p)r[k]=p[k];if(c.tg)r.tg=c.tg;if(c.wa)r.wa=c.wa;if(S.part[p.name]!=null){r.badge=fmt(S.part[p.name]);r.text=tpl(p.name,sum(S.part[p.name]))}return r})}
+var TGL=function(w){return '&lt;svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24"&gt;&lt;circle cx="12" cy="12" r="12" fill="#29A9EB"/&gt;&lt;g transform="translate(4.3 4.7) scale(.6)"&gt;&lt;path fill="#fff" d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.8l3.3-15.4c.3-1.3-.5-1.9-1.4-1.3z"/&gt;&lt;/g&gt;&lt;/svg&gt;'};
+function tgw(s){return String(s).replace(/Телеграм[а-я]*/g,function(m){return '&lt;span class="tgi"&gt;'+TGL('1.1em')+'&lt;/span&gt;'+m})}
+var TIC=['tg','&lt;path d="M3 5h18v14H3z"/&gt;&lt;path d="M3 9h18M7 13h6M7 16h4"/&gt;','&lt;circle cx="11" cy="11" r="7"/&gt;&lt;path d="m20 20-4-4"/&gt;','&lt;path d="M20 12 12 20l-8-8V4h8z"/&gt;&lt;circle cx="8.5" cy="8.5" r="1.5"/&gt;','&lt;rect x="3" y="3" width="7" height="7" rx="2"/&gt;&lt;rect x="14" y="3" width="7" height="7" rx="2"/&gt;&lt;rect x="3" y="14" width="7" height="7" rx="2"/&gt;&lt;rect x="14" y="14" width="7" height="7" rx="2"/&gt;'],TPOS=null;
+var TAB=0,TIPS=[["Агент сам пишет тебе в Телеграм","Можно научить агента писать тебе в Телеграм и смотреть почту и календарь. Этому учим в модуле М1 на AI-Операторе."],["Сайт под твою услугу за вечер","Агент AI-сайты собирает продающий сайт без программистов. Это модуль М4 на AI-Операторе."],["Кому продать такого агента","Глубокое исследование находит нишу, клиента и его боль на данных. Учим в модуле М2."],["Предложение, от которого глупо отказаться","Упаковать агента в услугу с ценой и оффером по формуле Хормози. Это модуль М3."],["Рилсы, реклама и переписка до оплаты","Это делают 7 готовых агентов AI-Оператора: ставишь по инструкции и сразу работаешь."]];
+function render(){
+ var q=people(),h='';
+ var hv=D.hero.value,hl=D.hero.label;if(D.hero.auto){var t=0;q.forEach(function(p){t+=num(p.badge)});hv=fmt(t);hl=(D.hero.label||'Ждём')+' от '+q.length+' '+(q.length%10==1&amp;&amp;q.length%100!=11?'человека':'человек')}
+ h+='&lt;div class="bar"&gt;&lt;button class="ib" data-tab="3" aria-label="Правила"&gt;'+ic('menu')+'&lt;/button&gt;&lt;div class="ttl"&gt;&lt;b&gt;'+e(D.agent)+'&lt;/b&gt;&lt;span&gt;'+e(D.subtitle)+'&lt;/span&gt;&lt;/div&gt;&lt;button class="ib" data-shot="1" aria-label="Добавить"&gt;'+ic('plus')+'&lt;/button&gt;&lt;/div&gt;';
+ var bl=(D.bills||[]).slice(0,2);if(D.hero.auto&amp;&amp;q.length){bl=q.slice().sort(function(a,b){return num(b.badge)-num(a.badge)}).slice(0,2).reverse().map(function(p){return {title:(D.bill||'Долг')+' · '+p.name,note:p.note||'',value:sum(num(p.badge))}})}
+ h+='&lt;section class="tab'+(TAB==0?' on':'')+'"&gt;&lt;div class="env'+(bl.length?'':' nob')+'"&gt;'+bl.map(function(b,i){return '&lt;div class="bill b'+(i+1)+'"&gt;&lt;b&gt;'+e(b.title)+'&lt;/b&gt;&lt;span class="nt"&gt;'+e(b.note)+'&lt;/span&gt;&lt;span class="s"&gt;'+e(b.value)+'&lt;/span&gt;&lt;/div&gt;'}).join('');
+ h+='&lt;div class="pocket"&gt;&lt;div class="glow"&gt;&lt;/div&gt;&lt;div class="lb"&gt;'+e(hl)+'&lt;/div&gt;&lt;div class="sum"&gt;'+e(hv)+'&lt;small&gt;'+e(U)+'&lt;/small&gt;&lt;/div&gt;&lt;div class="row"&gt;&lt;button class="pill" data-tab="2"&gt;'+ic('send',17)+' '+e(D.hero.button||'Напомнить всем')+'&lt;/button&gt;&lt;button class="circ" data-say="Скажи голосом или кинь скрин в чат с Claude, и агент сам всё заполнит" aria-label="Обновить"&gt;'+ic('ref',18)+'&lt;/button&gt;&lt;button class="circ" id="hide" aria-label="Скрыть суммы"&gt;'+ic('eye',18)+'&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;';
+ h+='&lt;div class="h"&gt;&lt;b&gt;'+e(D.quick.title)+'&lt;/b&gt;&lt;span&gt;'+q.length+'&lt;/span&gt;&lt;/div&gt;&lt;div class="quick"&gt;&lt;a class="q add" data-shot="1"&gt;&lt;div class="av"&gt;'+ic('plus',26)+'&lt;/div&gt;Добавить&lt;/a&gt;&lt;div class="sep"&gt;&lt;/div&gt;';
+ h+=q.map(function(p,i){var ch=p.tg?'&lt;span class="ch tg"&gt;'+TG+'&lt;/span&gt;':(p.wa?'&lt;span class="ch wa"&gt;'+WA+'&lt;/span&gt;':'');return '&lt;a class="q" data-p="'+e(p.name)+'"&gt;'+av(p,i,ch+(p.badge?'&lt;span class="bd"&gt;'+e(p.badge)+'&lt;/span&gt;':''))+e(p.name)+'&lt;/a&gt;'}).join('')+'&lt;/div&gt;';
+ var d0=new Date(2026,11,16),dn=Math.floor((new Date().setHours(0,0,0,0)-d0)/864e5),k=Math.max(0,Math.min(4,dn));
+ h+='&lt;div class="h"&gt;&lt;b&gt;Что ещё умеет твой агент&lt;/b&gt;&lt;span&gt;'+(k+1)+' из 5&lt;/span&gt;&lt;/div&gt;&lt;div class="tips" id="tips"&gt;'+TIPS.map(function(x,i){var icn=TIC[i]=='tg'?'&lt;div class="ti tgb"&gt;'+TGL(30)+'&lt;/div&gt;':'&lt;div class="ti"&gt;&lt;svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"&gt;'+TIC[i]+'&lt;/svg&gt;&lt;/div&gt;';return '&lt;div class="tc"&gt;&lt;div class="dy"&gt;День '+(i+1)+(i==k?' &lt;em&gt;сегодня&lt;/em&gt;':'')+'&lt;/div&gt;'+icn+'&lt;b&gt;'+tgw(x[0])+'&lt;/b&gt;&lt;p&gt;'+tgw(x[1])+'&lt;/p&gt;&lt;a href="'+SITE+'agent_den'+(i+1)+'" target="_blank" rel="noopener"&gt;Посмотреть, как это делается&lt;/a&gt;&lt;/div&gt;'}).join('')+'&lt;/div&gt;&lt;div class="tdots" id="tdots"&gt;'+TIPS.map(function(x,i){return '&lt;button data-tip="'+i+'" aria-label="День '+(i+1)+'"&gt;&lt;/button&gt;'}).join('')+'&lt;/div&gt;';
+ var cs=(D.cards.items||[]).concat(S.pay.map(function(p){return {name:p.name,initials:ini(p.name),note:p.date+' · отмечено',value:'+'+sum(p.amount),plus:true}}).reverse());
+ h+='&lt;div class="h"&gt;&lt;b&gt;'+e(D.cards.title)+'&lt;/b&gt;&lt;span&gt;'+cs.length+'&lt;/span&gt;&lt;/div&gt;&lt;div class="cards"&gt;'+(cs.length?cs.map(function(c,i){return '&lt;div class="card"&gt;'+av(c,i+2)+'&lt;b&gt;'+e(c.name)+'&lt;/b&gt;&lt;div class="d"&gt;'+e(c.note)+'&lt;/div&gt;&lt;div class="m '+(c.plus?'p':'n')+'"&gt;'+e(c.value)+'&lt;/div&gt;&lt;/div&gt;'}).join(''):'&lt;div class="card" style="width:100%"&gt;&lt;div class="d"&gt;Пока пусто. Пришли агенту чек или скажи голосом, кто заплатил.&lt;/div&gt;&lt;/div&gt;')+'&lt;/div&gt;';
+ var ow=((D.owe&amp;&amp;D.owe.items)||[]).concat(S.owe).filter(function(r){return !S.back[r.name+' · '+r.value]});
+ if(ow.length)h+='&lt;div class="h"&gt;&lt;b&gt;'+e((D.owe&amp;&amp;D.owe.title)||'Я должен')+'&lt;/b&gt;&lt;span&gt;'+ow.length+'&lt;/span&gt;&lt;/div&gt;&lt;div class="rows"&gt;'+ow.map(function(r){return '&lt;div class="r" data-back="'+e(r.name+' · '+r.value)+'"&gt;&lt;div&gt;&lt;div class="n"&gt;'+e(r.name)+'&lt;/div&gt;&lt;div class="d"&gt;'+e(r.note||'')+'&lt;/div&gt;&lt;/div&gt;&lt;span class="tag no"&gt;'+e(r.value)+'&lt;/span&gt;&lt;/div&gt;'}).join('')+'&lt;/div&gt;';
+ h+='&lt;/section&gt;';
+ var li=(D.list.items||[]).map(function(r){var x={};for(var k2 in r)x[k2]=r[k2];var nm=r.name.split(' ')[0];if(S.done[r.name]||S.done[nm]){x.status='ok';x.pill=(D.done||'Готово').toLowerCase()}else if(S.part[r.name]!=null||S.part[nm]!=null){x.status='no';x.pill=sum(S.part[r.name]!=null?S.part[r.name]:S.part[nm])}return x});
+ S.add.forEach(function(p){li.push({name:p.name,note:'добавлен в приложении',status:S.done[p.name]?'ok':'no',pill:S.done[p.name]?(D.done||'Готово').toLowerCase():sum(S.part[p.name]!=null?S.part[p.name]:num(p.badge))})});
+ h+='&lt;section class="tab'+(TAB==1?' on':'')+'"&gt;&lt;div class="h"&gt;&lt;b&gt;'+e(D.list.title)+'&lt;/b&gt;&lt;span&gt;'+li.length+'&lt;/span&gt;&lt;/div&gt;&lt;div class="rows"&gt;'+(li.length?li.map(function(r){return '&lt;div class="r" data-p="'+e(r.name.split(' ')[0])+'"&gt;&lt;div&gt;&lt;div class="n"&gt;'+e(r.name)+'&lt;/div&gt;&lt;div class="d"&gt;'+e(r.note)+'&lt;/div&gt;&lt;/div&gt;&lt;span class="tag '+e(r.status)+'"&gt;'+e(r.pill)+'&lt;/span&gt;&lt;/div&gt;'}).join(''):'&lt;div class="r"&gt;&lt;div class="d"&gt;Добавь кнопкой «+»: голосом, скрином или вручную.&lt;/div&gt;&lt;/div&gt;')+'&lt;/div&gt;&lt;button class="wide" data-shot="1"&gt;'+ic('plus',18)+' Добавить&lt;/button&gt;&lt;/section&gt;';
+ var ms=q.filter(function(p){return p.text});
+ h+='&lt;section class="tab'+(TAB==2?' on':'')+'"&gt;&lt;div class="h"&gt;&lt;b&gt;Готовые сообщения&lt;/b&gt;&lt;span&gt;'+ms.length+'&lt;/span&gt;&lt;/div&gt;'+(ms.length?ms.map(function(p){var l=link(p);return '&lt;div class="msg"&gt;&lt;div class="to"&gt;'+e(p.name)+(p.tg?' · '+tgw('Телеграм'):p.wa?' · WhatsApp':'')+'&lt;/div&gt;&lt;p&gt;'+e(p.text)+'&lt;/p&gt;'+(l?'&lt;a class="go '+(p.tg?'tg':'wa')+'" href="'+l+'" target="_blank" rel="noopener"&gt;Открыть чат с готовым текстом&lt;/a&gt;':'&lt;a class="go" data-p="'+e(p.name)+'"&gt;Добавить '+tgw('Телеграм')+' или WhatsApp&lt;/a&gt;')+'&lt;/div&gt;'}).join(''):'&lt;div class="msg"&gt;&lt;p&gt;Сейчас никому писать не нужно.&lt;/p&gt;&lt;/div&gt;')+'&lt;/section&gt;';
+ h+='&lt;section class="tab'+(TAB==3?' on':'')+'"&gt;&lt;div class="h"&gt;&lt;b&gt;Правила агента&lt;/b&gt;&lt;span&gt;'+e(D.agent)+'&lt;/span&gt;&lt;/div&gt;&lt;div class="rules"&gt;&lt;b&gt;'+e(D.agent)+'&lt;/b&gt; · '+e(D.rules.what)+'&lt;ul&gt;'+D.rules.items.map(function(x){return '&lt;li&gt;'+e(x)+'&lt;/li&gt;'}).join('')+'&lt;/ul&gt;&lt;/div&gt;&lt;div class="foot"&gt;Всё, что ты делаешь в приложении, уходит агенту в чат готовой строкой, и он обновляет приложение. Так чат и приложение всегда совпадают. Чтобы изменить правила, тоже напиши агенту.&lt;/div&gt;&lt;/section&gt;';
+ h+='&lt;a class="credit" href="'+SITE+'agent_app" target="_blank" rel="noopener"&gt;Создано при поддержке &lt;b&gt;AI-Оператор · Влад Ясько&lt;/b&gt;&lt;/a&gt;';
+ $('#app').innerHTML=h;tipsInit(k);
+ var N=[['home','Главная'],['ppl','Люди'],['msg','Сообщения'],['rules','Правила']];
+ $('#nav').innerHTML=N.map(function(n,i){return '&lt;button data-tab="'+i+'"'+(i==TAB?' class="on"':'')+'&gt;'+ic(n[0])+'&lt;span&gt;'+n[1]+'&lt;/span&gt;&lt;/button&gt;'}).join('');
+}
+function tipsInit(k){var t=$('#tips');if(!t)return;var cs=t.children;function act(){var c=t.scrollLeft+t.clientWidth/2,b=0,bd=1e9;for(var i=0;i&lt;cs.length;i++){var m=cs[i].offsetLeft+cs[i].offsetWidth/2,d=Math.abs(m-c);if(d&lt;bd){bd=d;b=i}}document.querySelectorAll('#tdots button').forEach(function(x,i){x.classList.toggle('on',i==b)})}
+ var go=TPOS!=null?TPOS:(cs[k].offsetLeft-(t.clientWidth-cs[k].offsetWidth)/2);t.scrollLeft=go;act();t.addEventListener('scroll',function(){TPOS=t.scrollLeft;act()},{passive:true})}
+function tab(i){TAB=i;render();window.scrollTo(0,0)}
+var toast=$('#toast');function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){toast.classList.remove('on')},2400)}
+var sh=$('#sh'),cur=null;
+function close(){sh.classList.remove('on')}
+function openP(name){var p=people().filter(function(x){return x.name==name})[0];
+ if(!p){var all=(D.quick.people||[]).concat(S.add).filter(function(x){return x.name==name})[0];if(all&amp;&amp;S.done[name]){say(name+': уже отмечено');return}if(!all){say('Этого человека нет в списке напоминаний');return}p=all}
+ cur=p;var l=link(p),bn=num(p.badge);
+ $('#shb').innerHTML='&lt;button class="x" data-close="1" aria-label="Закрыть"&gt;×&lt;/button&gt;&lt;b&gt;'+e(p.name)+'&lt;/b&gt;&lt;div class="pv"&gt;'+e(p.text||'')+'&lt;/div&gt;'+
+ (l?'&lt;a class="go big '+(p.tg?'tg':'wa')+' ok" href="'+l+'" target="_blank" rel="noopener"&gt;Открыть '+(p.tg?'&lt;span class="tgi"&gt;'+TGL('1.2em')+'&lt;/span&gt;Телеграм':'WhatsApp')+' с этим текстом&lt;/a&gt;':'')+
+ '&lt;label&gt;'+(l?'Сменить контакт':tgw('Ник в Телеграме')+' или номер WhatsApp')+'&lt;/label&gt;&lt;div class="rw"&gt;&lt;input id="ic" placeholder="@nik или +380…" autocomplete="off" autocapitalize="off" value="'+e(p.tg?'@'+p.tg:(p.wa||''))+'"&gt;&lt;button class="go tg" id="gc"&gt;Записать&lt;/button&gt;&lt;/div&gt;'+
+ '&lt;label&gt;'+e(D.done||'Оплатил')+': сколько&lt;/label&gt;&lt;div class="rw"&gt;&lt;input id="ia" inputmode="decimal" value="'+(bn?fmt(bn):'')+'"&gt;&lt;button class="go ok mark" id="mk"&gt;'+ic('chk',18)+' Отметить&lt;/button&gt;&lt;/div&gt;'+
+ '&lt;div class="nt"&gt;Нажмёшь, и приложение даст готовую строку для агента. Вставь её в чат: агент запишет и обновит приложение. Если внесли меньше, остаток останется в напоминаниях.&lt;/div&gt;';
+ upd();sh.classList.add('on')}
+function parseC(v){v=String(v||'').trim();var t=v.replace(/^@/,'').replace(/^https?:\/\/t\.me\//,'');if(/^[A-Za-z][A-Za-z0-9_]{3,}$/.test(t))return {tg:t};var w=v.replace(/[^0-9]/g,'');if(w.length&gt;=9)return {wa:w};return null}
+function upd(){var c=parseC($('#ic')&amp;&amp;$('#ic').value),a=$('#gc');if(!a)return;a.classList.toggle('ok',!!c);a.classList.toggle('wa',!!(c&amp;&amp;c.wa));a.classList.toggle('tg',!(c&amp;&amp;c.wa))}
+var TXT='';function toChat(t){TXT=t;$('#shb').innerHTML='&lt;button class="x" data-close="1" aria-label="Закрыть"&gt;×&lt;/button&gt;&lt;b&gt;Отправь агенту в чат&lt;/b&gt;&lt;div class="pv" id="tc"&gt;'+e(t)+'&lt;/div&gt;&lt;button class="go ok mark" id="cp" style="width:100%"&gt;'+ic('chk',18)+' Скопировать&lt;/button&gt;&lt;div class="nt"&gt;Вставь эту строку в чат с агентом и отправь. Он запишет и обновит приложение, так чат и приложение всегда совпадают.&lt;/div&gt;';sh.classList.add('on');copy(t)}
+function selTc(){try{var r=document.createRange();r.selectNodeContents($('#tc'));var g=getSelection();g.removeAllRanges();g.addRange(r)}catch(x){}say('Выдели строку и скопируй')}
+function copy(t){var ok=false;try{var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='0';a.style.opacity='0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99999);ok=document.execCommand('copy');document.body.removeChild(a)}catch(x){}
+ if(ok){say('Скопировано. Вставь в чат с агентом');return}
+ if(navigator.clipboard&amp;&amp;navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say('Скопировано. Вставь в чат с агентом')},selTc)}else selTc()}
+function openShot(){$('#shb').innerHTML='&lt;button class="x" data-close="1" aria-label="Закрыть"&gt;×&lt;/button&gt;&lt;b&gt;Добавить деньги&lt;/b&gt;&lt;div class="way"&gt;&lt;div class="wt"&gt;'+ic('mic',18)+' Голосом или текстом&lt;/div&gt;&lt;p&gt;В чате с Claude, где открыто это приложение, нажми микрофон и скажи как есть: «Оля перевела 2 000», «Я должен Пете 500». Агент сам разберёт и добавит сюда.&lt;/p&gt;&lt;/div&gt;&lt;div class="way"&gt;&lt;div class="wt"&gt;'+ic('cam',18)+' Чек, квитанция или скрин&lt;/div&gt;&lt;p&gt;В том же чате: «+» → фото или камера. Агент сам поймёт, тебе заплатили, тебе должны или ты должен, и спросит, чьё это.&lt;/p&gt;&lt;/div&gt;&lt;button class="go ok mark" data-addp="1" style="width:100%;margin-top:6px"&gt;Ввести вручную&lt;/button&gt;';sh.classList.add('on')}
+var KIND='dolg';
+function openAdd(){cur=null;KIND='dolg';$('#shb').innerHTML='&lt;button class="x" data-close="1" aria-label="Закрыть"&gt;×&lt;/button&gt;&lt;b&gt;Что это за деньги?&lt;/b&gt;&lt;div class="seg"&gt;&lt;button class="on" data-kind="dolg"&gt;Мне должны&lt;/button&gt;&lt;button data-kind="prih"&gt;Мне заплатили&lt;/button&gt;&lt;button data-kind="owe"&gt;Я должен&lt;/button&gt;&lt;/div&gt;&lt;label&gt;Сумма&lt;/label&gt;&lt;div class="rw"&gt;&lt;input id="na" inputmode="decimal" placeholder="3 400"&gt;&lt;/div&gt;&lt;label&gt;Кто&lt;/label&gt;&lt;div class="rw"&gt;&lt;input id="nn" placeholder="Имя" autocomplete="off"&gt;&lt;/div&gt;&lt;label class="cl"&gt;Где ты с ним переписываешься&lt;/label&gt;&lt;div class="rw cl"&gt;&lt;input id="nc" placeholder="@ник в Телеграме или номер WhatsApp" autocomplete="off" autocapitalize="off"&gt;&lt;/div&gt;&lt;div class="nt cl"&gt;Добавь ник или номер, и в приложении одной кнопкой откроется чат с ним с готовым напоминанием. Можно пропустить.&lt;/div&gt;&lt;div class="rw" style="margin-top:14px"&gt;&lt;button class="go ok mark" id="nadd" style="flex:1"&gt;Добавить&lt;/button&gt;&lt;/div&gt;';sh.classList.add('on');setTimeout(function(){$('#na').focus()},100)}
+document.addEventListener('input',function(ev){if(ev.target.id=='ic')upd()});
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-tip],[data-close],[data-p],[data-addp],[data-shot],[data-kind],[data-back],[data-tab],[data-say],#hide,#mk,#gc,#nadd,#cp');if(!b){if(ev.target===sh)close();return}
+ if(b.dataset.tip!=null){var t=$('#tips'),c=t.children[+b.dataset.tip];t.scrollTo({left:c.offsetLeft-(t.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
+ else if(b.dataset.close){close()}
+ else if(b.dataset.p!=null){ev.preventDefault();openP(b.dataset.p)}
+ else if(b.dataset.shot){ev.preventDefault();openShot()}
+ else if(b.dataset.addp){ev.preventDefault();openAdd()}
+ else if(b.dataset.tab!=null){ev.preventDefault();tab(+b.dataset.tab)}
+ else if(b.dataset.say){ev.preventDefault();say(b.dataset.say)}
+ else if(b.id=='gc'){var c=parseC($('#ic').value);if(!c){say('Впиши @ник или номер');return}toChat('Контакт '+cur.name+': '+(c.tg?'@'+c.tg:'+'+c.wa))}
+ else if(b.id=='cp'){copy(TXT)}
+ else if(b.id=='mk'){var a=num($('#ia').value);if(!a){say('Впиши сумму');return}toChat('Оплата от '+cur.name+': '+sum(a))}
+ else if(b.id=='nadd'){var n=$('#nn').value.trim(),am=num($('#na').value),c2=parseC($('#nc').value);if(!am){say('Впиши сумму');return}if(!n){say('Впиши, кто это');return}
+  var ct=c2?'. Контакт: '+(c2.tg?'@'+c2.tg:'+'+c2.wa):'';
+  toChat(KIND=='prih'?'Мне заплатили: '+n+', '+sum(am):KIND=='owe'?'Я должен: '+n+', '+sum(am):'Мне должны: '+n+', '+sum(am)+ct)}
+ else if(b.dataset&amp;&amp;b.dataset.kind){KIND=b.dataset.kind;document.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.cl').forEach(function(x){x.style.display=KIND=='owe'?'none':''})}
+ else if(b.dataset.back!=null){ev.preventDefault();toChat('Я отдал долг: '+b.dataset.back)}
+ else if(b.id=='hide'){var on=document.body.classList.toggle('hid');document.querySelectorAll('.sum,.bd,.s,.m').forEach(function(x){x.style.filter=on?'blur(7px)':''})}
+});
+render();
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+</textarea>
+    </div>
+  </div>
+
+  <div class="step rv" id="s6">
+    <div class="num">6<small>Ответь</small></div>
+    <div>
+      <h2>Ответь на 2 вопроса</h2>
+      <p class="mid">Claude спросит только про правила: за что и сколько платят, до какого числа, и как писать людям. Людей и суммы он не спрашивает: их ты пришлёшь фото, скажешь голосом или добавишь в приложении. Отвечай коротко, как другу.</p>
+      <div class="two">
+        <div class="shot"><img src="img/vopros.jpg" alt="Claude задаёт вопрос про правила оплаты с примером ответа" loading="lazy" width="941" height="290"><div class="cap">Так выглядит вопрос</div></div>
+        <div class="shot"><img src="img/vopros2.jpg" alt="Claude сам считает сумму за месяц и задаёт последний вопрос" loading="lazy" width="941" height="300"><div class="cap">Claude сразу считает и уточняет</div></div>
+      </div>
+      <div class="tip"><span class="ic">🎙</span><span>Лень печатать: нажми микрофон в строке и надиктуй.</span></div>
+      <div class="build" style="margin-top:16px"><b style="display:block;margin-bottom:6px">Обязательно: открой приложение</b><span>Через минуту-две Claude сделает приложение в твоём дизайне. На компьютере оно открывается панелью справа, на телефоне нажми на карточку приложения в чате. Агент спросит, видишь ли ты приложение, и пока не ответишь «вижу», работу не начнёт.</span></div>
+      <div class="tip"><span class="ic">?</span><span><b>Вместо приложения Claude написал код текстом?</b> Значит в настройках выключены артефакты. Агент сам подскажет: в настройках Claude, раздел Capabilities, включи Artifacts и Create and edit files, потом напиши «готово».</span></div>
+    </div>
+  </div>
+
+  <div class="step rv" id="s7">
+    <div class="num">7<small>Деньги</small></div>
+    <div>
+      <h2>Чеки, скрины или голосом</h2>
+      <ol class="how">
+        <li>Сфотографируй чек или квитанцию, или сделай скрин перевода или переписки.</li>
+        <li>В том же чате с Claude нажми <b>«+»</b> → фото или камера. Можно сразу несколько.</li>
+        <li>Агент сам поймёт, что это: <b>тебе заплатили, тебе должны, ты должен или ты потратил</b>. Спросит, чьё это и где ты с человеком переписываешься, и сам добавит в приложение.</li>
+        <li><b>Фото нет?</b> Нажми микрофон в чате и скажи как есть: «Оля перевела 2 000», «Я должен Пете 500». Агент разберёт так же.</li>
+        <li>Хочешь сам: в приложении «+» → <b>«Ввести вручную»</b>. Приложение даст готовую строку, вставь её в чат, и агент запишет. Так чат и приложение всегда совпадают.</li>
+      </ol>
+      <div class="flow4">
+        <div class="shot"><img src="img/chek-chat.png" alt="Скрин переписки: Марко обещает скинуть 3 400 в пятницу" loading="lazy" width="780" height="560"><div class="cap">1 · Кинул скрин переписки, ни слова не писал</div></div>
+        <div>
+          <div class="shot"><img src="img/dialog-1.jpg" alt="Агент понял: это долг, и спросил, где переписываешься" loading="lazy" width="1248" height="230"><div class="cap">2 · Агент сам понял, что это долг, и спросил контакт</div></div>
+          <div class="shot" style="margin-top:12px"><img src="img/dialog-2.jpg" alt="Агент добавил Марко в приложение" loading="lazy" width="1248" height="200"><div class="cap">3 · Получил ник и добавил</div></div>
+        </div>
+        <div class="shot"><img src="img/app3-glavnaya.jpg" alt="В приложении появился Марко: ждём 3 400" loading="lazy" width="736" height="880"><div class="cap">4 · В приложении: «Ждём 3 400», Марко со значком Телеграма</div></div>
+      </div>
+      <p class="mid" style="font-size:13px;margin-top:10px">Настоящая проверка в Claude, имена выдуманы.</p>
+      <div class="tip"><span class="ic">?</span><span><b>Почему фото кидаем в чат, а не в само приложение?</b> Читать фото умеет Claude, а приложение показывает результат. На телефоне чат и приложение открыты рядом, это одно место.</span></div>
+    </div>
+  </div>
+
+  <div class="step rv" id="s8">
+    <div class="num">8<small>Каждый день</small></div>
+    <div>
+      <h2>Как пользоваться каждый день</h2>
+      <div class="side2">
+        <div class="shot phone-shot"><img src="img/app2-chelovek.jpg" alt="Окно человека: открыть WhatsApp с текстом и отметить оплату" loading="lazy" width="704" height="670"><div class="cap">Нажал на человека</div></div>
+        <div>
+          <ol class="how">
+            <li><b>Нажми на человека.</b> Откроется готовое сообщение и кнопка «Открыть Телеграм» или «Открыть WhatsApp»: чат откроется с этим текстом, останется нажать «Отправить».</li>
+            <li><b>Пришли деньги?</b> Кинь скрин перевода в тот же чат или скажи голосом, агент сам отметит. Или нажми на человека, впиши сумму и «Отметить»: приложение даст строку, вставь её в чат.</li>
+            <li><b>Новые чеки и долги:</b> скрином или голосом в тот же чат, приложение обновится само.</li>
+          </ol>
+          <div class="tip"><span class="ic">↻</span><span><b>Где найти приложение завтра:</b> открой Claude → меню → «Недавние» → твой чат, или раздел «Артефакты». Переименуй чат, например «Мой агент», чтобы сразу находить.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step rv" id="s9">
+    <div class="num">9<small>Данные</small></div>
+    <div>
+      <h2>Где хранятся твои данные</h2>
+      <div class="priv">
+        <div><b>В твоём аккаунте Claude.</b> Чат и приложение видишь только ты, на приложении так и написано: «Только вы».</div>
+        <div><b>Агент ничего не отправляет сам.</b> Сообщение уходит, только когда ты нажмёшь «Отправить» в Телеграме или WhatsApp.</div>
+        <div><b>Удалить можно в любой момент.</b> Удалённый чат сразу пропадает из истории, а с серверов Anthropic стирается в течение 30 дней.</div>
+        <div><b>Чтобы чаты не шли на обучение моделей:</b> Настройки → Конфиденциальность → выключи переключатель про улучшение моделей (по-английски «Help improve our AI models»).</div>
+        <div><b>Всё хранится в чате с агентом.</b> Приложение показывает то, что записал агент, поэтому на компьютере и на телефоне в этом чате всё одинаково.</div>
+        <div><b>Не кидай пароли, номера карт и паспортов.</b> Для учёта хватит имён и сумм.</div>
+      </div>
+      <p class="mid" style="font-size:14px;margin-top:12px">Источник: <a href="https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data" target="_blank" rel="noopener">сколько Claude хранит данные</a> и <a href="https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings" target="_blank" rel="noopener">как выключить обучение</a>.</p>
+    </div>
+  </div>
+
+  <section class="rv" id="faq">
+    <div class="label">Частые вопросы</div>
+    <h2>Если что-то не так</h2>
+    <div class="faq">
+      <details><summary>Claude ответил текстом, а приложения нет</summary><p>В настройках Claude, раздел «Возможности», включи «Create and edit files» и напиши в чат «сделай приложение».</p></details>
+      <details><summary>Claude написал, что сообщения закончились</summary><p>У бесплатного тарифа есть лимит сообщений. Подожди, пока он обновится, и продолжи в том же чате: агент ничего не забудет.</p></details>
+      <details><summary>Можно с телефона и с компьютера?</summary><p>Да. Входишь в тот же аккаунт, и чат с агентом виден везде.</p></details>
+      <details><summary>Агент ошибся в цифре</summary><p>Напиши в чат, как правильно: «у Ірины не 1500, а 2000». Он исправит и пересчитает.</p></details>
+      <details><summary>Отметил не того человека</summary><p>В приложении открой «Правила» и нажми «Сбросить мои отметки».</p></details>
+      <details><summary>Как показать приложение другому человеку</summary><p>С компьютера нажми «Поделиться» над приложением. На бесплатном тарифе это работает, когда аккаунту больше 30 дней.</p></details>
+      <details><summary>Хочу другого агента</summary><p>Начни новый чат и вставь промпт ещё раз, выбрав другой вариант. Каждый агент живёт в своём чате.</p></details>
+    </div>
+  </section>
+
+  <section class="rv">
+    <div class="label">Что дальше</div>
+    <h2>Себе, а потом и на продажу</h2>
+    <div class="money">
+      <div>
+        <div class="label">Как показать такого агента бизнесу</div>
+        <ol>
+          <li>Найди бизнес, где клиенты платят каждый месяц: садик, кружок, студия, репетитор.</li>
+          <li>Предложи собрать агента на его же данных за один вечер.</li>
+          <li>Покажи итог: сколько ему должны и какие сообщения уже готовы.</li>
+        </ol>
+      </div>
+      <div class="cta">
+        <p>Как Влад находит таким агентам клиентов и превращает агента в услугу, разбираем на следующих вечерах воркшопа.</p>
+        <a class="btn big" href="https://svettutest.github.io/veb-ai-operator/?s=instrukciya_agent" target="_blank" rel="noopener">Вечера воркшопа</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot"><span>Твой первый агент · инструкция</span><a href="https://svettutest.github.io/?p=instrukciya_agent" target="_blank" rel="noopener">AI-Оператор · Влад Ясько</a></div>
+</div>
+
+<script>
+(function () {
+  var VARS = [{"n": 1, "t": "Кто мне должен", "s": "садикам, кружкам, танцам, фитнесу, логопедам"}, {"n": 2, "t": "Семейные деньги", "s": "бухгалтерам и финансовым консультантам для их клиентов"}, {"n": 3, "t": "Квартира и коммуналка", "s": "хозяевам квартир, посуточной аренде, ОСББ"}, {"n": 4, "t": "Общие расходы", "s": "организаторам туров, ретритов, свадеб"}, {"n": 5, "t": "Кружки ребёнка", "s": "частным школам и кружкам"}, {"n": 6, "t": "Записи и предоплаты", "s": "салонам, барберам, массажистам"}, {"n": 7, "t": "Заказы из директа", "s": "инста-магазинам, кондитерам на заказ"}, {"n": 8, "t": "Рассрочки учеников", "s": "онлайн-школам, продюсерам"}];
+  var box = document.getElementById("vars"), sell = document.getElementById("sell"), sellTxt = document.getElementById("sellTxt");
+  var base = document.getElementById("prompt").value, pick = null, dz = null;
+  var peek = document.getElementById("peek"), pickLb = document.getElementById("pickLb");
+  function tail() { var a = []; if (pick) a.push("Собираем агента: " + pick.n + ". " + pick.t + "."); if (dz) a.push("Дизайн: " + dz.d + " " + dz.n + "."); if (pick && dz) a.push("Шаг 1 пропусти и сразу задай первый вопрос."); return a.join(" "); }
+  function full() { var t = tail(); return t ? base + "\n\n" + t : base; }
+  function draw() {
+    var head = base.split("\n").slice(0, 3).join("\n");
+    peek.innerHTML = "";
+    var tl = tail(); if (tl) { var s = document.createElement("span"); s.className = "pick"; s.textContent = tl + "\n\n"; peek.appendChild(s); }
+    peek.appendChild(document.createTextNode(head));
+    pickLb.textContent = (pick || dz) ? "Промпт" + (pick ? " · агент «" + pick.t + "»" : " · агента выберешь в чате") + (dz ? " · дизайн «" + dz.n + "»" : " · дизайн выберешь в чате") : "Промпт · агент и дизайн не выбраны, Claude спросит сам";
+  }
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest(".var"); if (!b) return;
+    var i = +b.dataset.i, v = VARS[i];
+    box.querySelectorAll(".var").forEach(function (x) { x.classList.toggle("on", x === b && pick !== v); });
+    pick = (pick === v) ? null : v;
+    if (pick && pick.s) { sellTxt.textContent = pick.s; sell.classList.add("show"); } else sell.classList.remove("show");
+    draw();
+  });
+  var dzBox = document.getElementById("dz");
+  dzBox.addEventListener("click", function (e) {
+    var b = e.target.closest(".dzb"); if (!b) return;
+    var same = dz && dz.d === b.dataset.d;
+    dzBox.querySelectorAll(".dzb").forEach(function (x) { x.classList.toggle("on", x === b && !same); });
+    dz = same ? null : { d: b.dataset.d, n: b.dataset.n };
+    draw();
+  });
+  var cp = document.getElementById("copy");
+  cp.addEventListener("click", function () {
+    var text = full();
+    function ok() { cp.textContent = "Скопировано · вставь в Claude"; cp.classList.add("done"); setTimeout(function () { cp.textContent = "Скопировать промпт"; cp.classList.remove("done"); }, 3500); }
+    function fallback() { var t = document.getElementById("prompt"); t.value = text; t.select(); t.setSelectionRange(0, text.length); try { document.execCommand("copy"); ok(); } catch (e) {} t.value = base; }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+  });
+  draw();
+  var qs = ["Спрашивает твои правила", "Кто эти люди?", "Откуда приходят деньги?", "К какому числу платят?", "Сводит всё в одно"], k = 0, q = document.getElementById("q");
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(function () { k = (k + 1) % qs.length; q.textContent = qs[k]; }, 1600);
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .12 });
+  document.querySelectorAll(".rv").forEach(function (s) { io.observe(s); });
+})();
+</script>
+</body>
+</html>

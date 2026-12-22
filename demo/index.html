@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мой агент</title>
+<script>
+/* ===== ДАННЫЕ АГЕНТА: Claude меняет только этот блок ===== */
+var DATA = {
+  theme: "lime", /* дизайн: lime, gloss или night */
+  agent: "Должники", subtitle: "Кто мне должен · декабрь",
+  unit: "₴", /* валюта или единица: ₴, $, €, ₸, записи */
+  hero: { label: "Ждём", value: "10 400", button: "Напомнить всем", auto: true }, /* auto: сумма = сумма badge у людей в quick */
+  msg: "{имя}, привет! За декабрь осталось {сумма}. Скинешь? Спасибо!", /* шаблон сообщения для людей, добавленных в приложении */
+  done: "Оплатил", /* как называется отметка: Оплатил, Сделано, Пришёл */
+  bill: "Долг", /* подпись карточек в конверте, когда auto: Долг, Счёт, К оплате */
+  bills: [ { title: "Счёт · Денис В.", note: "8 занятий · до 5 декабря", value: "4 000 ₴" },
+           { title: "Счёт · Марко Д.", note: "8 занятий · до 5 декабря", value: "3 400 ₴" } ],
+  quick: { title: "Быстро напомнить", people: [
+    { name: "Марко", initials: "МД", tg: "", wa: "", badge: "3 400", text: "Марко, привет! За декабрь осталось 3 400 ₴. Скинешь остаток на карту? Спасибо!" },
+    { name: "Ірина", initials: "ІС", tg: "", wa: "", badge: "3 000", text: "Ірина, привет! За декабрь осталось 3 000 ₴. Скинешь? Спасибо!" },
+    { name: "Денис", initials: "ДВ", tg: "", wa: "", badge: "4 000", text: "Денис, привет! За декабрь осталось 4 000 ₴. Скинешь? Спасибо!" } ] },
+  cards: { title: "Оплатили", items: [
+    { name: "Олена", initials: "ОК", note: "3 декабря", value: "+6 400 ₴", plus: true },
+    { name: "Аня", initials: "АЛ", note: "5 декабря", value: "+6 400 ₴", plus: true } ] },
+  list: { title: "Все ученики", items: [
+    { name: "Олена Коваль", note: "8 занятий · 6 400 ₴ · пришло 03.12", status: "ok", pill: "оплатила" },
+    { name: "Аня Литвин", note: "8 занятий · 6 400 ₴ · пришло 05.12", status: "ok", pill: "оплатила" } ] },
+  owe: { title: "Я должен", items: [] }, /* мои долги: { name, note, value } */
+  rules: { what: "Следит, кто из учеников оплатил месяц, и готовит напоминания.", items: [
+    "Занятие 800 ₴, оплата за месяц до 5-го числа", "Пишет на «ты», коротко", "Ничего не отправляет сам" ] }
+};
+</script>
+<style>
+body,body[data-skin=lime]{--bg:#f4f5f0;--top:linear-gradient(180deg,#c9f46c 0,#e4fab0 210px,#f4f5f0 330px);--surface:#fff;--ink:#0d0d0f;--muted:#80838a;--hero:#0b0b0d;--hero-ink:#fff;--hero-glow:radial-gradient(120% 90% at 100% 100%,rgba(75,230,230,.35),transparent 55%),radial-gradient(90% 80% at 80% 110%,rgba(240,80,240,.35),transparent 60%);--btn:#c6f36b;--btn-ink:#0d0d0f;--ghost:rgba(255,255,255,.12);--nav:#0d0d0f;--nav-ink:rgba(255,255,255,.6);--nav-on:#c6f36b;--nav-on-ink:#0d0d0f;--plus:#26a65b;--minus:#ff4d4d;--bill:#fff;--av1:#c6f36b;--av2:#4be6e6;--av3:#f383f3;--av4:#ffd166;--av5:#9aa8ff}
+body[data-skin=gloss]{--bg:#fff;--top:none;--surface:#f6f5f8;--ink:#0b0b0d;--muted:#85838d;--hero:#0b0b0d;--hero-ink:#fff;--hero-glow:radial-gradient(70% 90% at 95% 40%,rgba(222,120,255,.55),transparent 60%),radial-gradient(50% 60% at 75% 100%,rgba(255,110,200,.45),transparent 70%);--btn:#fff;--btn-ink:#0b0b0d;--ghost:rgba(255,255,255,.12);--nav:#fff;--nav-ink:#9a98a2;--nav-on:#f1eff4;--nav-on-ink:#0b0b0d;--plus:#1f9d55;--minus:#e0367a;--bill:#f3eefc;--av1:#e9d5ff;--av2:#c9f4dc;--av3:#ffd1ec;--av4:#fde68a;--av5:#c7d2fe}
+body[data-skin=night]{--bg:#0b0f1e;--top:linear-gradient(180deg,#0b1d66 0,#1f53e0 230px,#0e1a44 420px,#0b0f1e 560px);--surface:rgba(255,255,255,.08);--ink:#fff;--muted:rgba(255,255,255,.6);--hero:linear-gradient(160deg,#2a47c9 0%,#14246a 55%,#0d1640 100%);--hero-ink:#fff;--hero-glow:radial-gradient(80% 70% at 100% 0%,rgba(120,170,255,.35),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.1),transparent 50%);--btn:#ffd84a;--btn-ink:#0b0f1e;--ghost:rgba(255,255,255,.14);--nav:rgba(20,26,48,.92);--nav-ink:rgba(255,255,255,.55);--nav-on:rgba(255,255,255,.14);--nav-on-ink:#fff;--plus:#4ade80;--minus:#ff7a7a;--bill:rgba(255,255,255,.92);--av1:#5b8cff;--av2:#ffd84a;--av3:#4ade80;--av4:#f472b6;--av5:#a78bfa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,sans-serif;background:var(--top),var(--bg);background-repeat:no-repeat;min-height:100vh}
+.app{max-width:430px;margin:0 auto;padding:14px 18px 120px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.ib{width:46px;height:46px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.07);border:0;color:var(--ink)}
+.ttl{text-align:center}.ttl b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}.ttl span{font-size:13px;color:var(--muted)}
+.env{position:relative;height:290px;margin:22px 2px 6px}.env.nob{height:178px}
+.bill{position:absolute;height:120px;border-radius:16px;background:var(--bill);box-shadow:0 8px 20px rgba(0,0,0,.1);padding:14px 16px;font-size:12px;color:#7c7c86;animation:rise 3.2s ease-in-out infinite alternate}
+.bill b{display:block;color:#111;font-size:14px;margin-bottom:2px;padding-right:80px}.bill .s{position:absolute;right:16px;top:14px;font-weight:800;color:var(--minus);font-size:14px}
+.bill.b1 .nt{visibility:hidden}.bill.b1{top:0;transform:rotate(-2.5deg);left:40px;right:20px}.bill.b2{top:50px;transform:rotate(1.5deg);left:24px;right:34px;animation-delay:.6s}
+@keyframes rise{from{margin-top:0}to{margin-top:-8px}}
+.pocket{position:absolute;left:0;right:0;bottom:0;height:178px;border-radius:28px;background:var(--hero);color:var(--hero-ink);padding:22px 20px 18px;overflow:hidden;box-shadow:0 18px 34px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.pocket .glow{position:absolute;inset:0;background:var(--hero-glow);pointer-events:none}
+.pocket:after{content:"";position:absolute;inset:8px;border-radius:22px;border:1.5px dashed rgba(255,255,255,.2);pointer-events:none}
+.pocket .lb{font-size:13px;opacity:.75;position:relative}.pocket .sum{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0 14px;position:relative}.pocket .sum small{font-size:16px;font-weight:600;opacity:.75;margin-left:4px}
+.pocket .row{display:flex;align-items:center;gap:10px;position:relative}
+.pill{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:23px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:14px;border:0;font-family:inherit}
+.circ{width:46px;height:46px;border-radius:50%;background:var(--ghost);display:grid;place-items:center;border:0;color:var(--hero-ink)}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 2px 14px}.h b{font-size:17px}.h span{font-size:13px;color:var(--muted)}
+.quick{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.quick::-webkit-scrollbar,.cards::-webkit-scrollbar{display:none}
+.q{flex:none;width:66px;text-align:center;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.av{width:62px;height:62px;border-radius:50%;margin:0 auto 7px;position:relative;display:grid;place-items:center;font-weight:800;font-size:19px;color:#111;background:var(--c)}
+.av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av .bd{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);background:var(--minus);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:9px;white-space:nowrap;border:2px solid var(--bg);z-index:2}
+.av .ch{position:absolute;right:-3px;top:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--bg);z-index:2}.ch.tg{background:#2aabee}.ch.wa{background:#25d366}
+.add .av{background:transparent;border:2px dashed var(--muted);color:var(--muted);font-weight:400}
+.sep{width:1.5px;background:var(--muted);opacity:.25;margin:8px 0 28px;flex:none}
+.cards{display:flex;gap:12px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.card{flex:none;width:136px;background:var(--surface);border-radius:22px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.card .av{width:48px;height:48px;margin:0 0 10px;font-size:16px}.card b{display:block;font-size:15px}.card .d{font-size:12px;color:var(--muted)}.card .m{font-weight:800;margin-top:6px}
+.way{background:var(--surface);border-radius:18px;padding:14px 16px;margin:10px 0}.way .wt{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}.way p{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}.m.p{color:var(--plus)}.m.n{color:var(--minus)}
+.rows{background:var(--surface);border-radius:22px;overflow:hidden}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(128,128,128,.14)}.r:last-child{border:0}
+.r .n{font-weight:600}.r .d{font-size:12.5px;color:var(--muted)}
+.tag{font-size:12px;font-weight:800;padding:6px 10px;border-radius:12px;white-space:nowrap}.tag.ok{background:rgba(38,166,91,.16);color:var(--plus)}.tag.no{background:var(--minus);color:#fff}.tag.wait{background:rgba(128,128,128,.16);color:var(--muted)}
+.msg{background:var(--surface);border-radius:22px;padding:16px;margin-bottom:10px}.msg .to{font-size:12px;color:var(--muted);margin-bottom:6px}.msg p{margin:0 0 12px;white-space:pre-wrap}
+.msg .go{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:22px;background:var(--btn);color:var(--btn-ink);text-decoration:none;font-weight:700;font-size:14px;cursor:pointer}
+.msg .go.tg{background:#2aabee;color:#fff}.msg .go.wa{background:#25d366;color:#fff}
+.rules{background:var(--surface);border-radius:22px;padding:18px}.rules ul{margin:10px 0 0;padding-left:18px}.rules li{margin:6px 0}
+.foot{font-size:13px;color:var(--muted);text-align:center;margin:22px 8px 0}
+.tab{display:none}.tab.on{display:block;animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tips{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tips::-webkit-scrollbar{display:none}
+.tc{flex:none;width:80%;scroll-snap-align:center;position:relative;overflow:hidden;background:var(--hero);color:var(--hero-ink);border-radius:24px;padding:18px;display:flex;flex-direction:column;min-height:236px;box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.tc:before{content:"";position:absolute;inset:0;background:var(--hero-glow);pointer-events:none}.tc>*{position:relative}
+.tc .dy{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.tc .dy em{font-style:normal;background:var(--btn);color:var(--btn-ink);padding:4px 9px;border-radius:10px;opacity:1;letter-spacing:0;text-transform:none}
+.tc .ti{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--btn);color:var(--btn-ink);margin:14px 0 12px}.tc .ti.tgb{background:#29a9eb}
+.tc b{display:block;font-size:18px;line-height:1.25;margin-bottom:6px}.tc p{margin:0 0 14px;font-size:14px;line-height:1.45;opacity:.8;flex:1}
+.tc a{display:flex;align-items:center;justify-content:center;height:44px;border-radius:22px;background:var(--btn);color:var(--btn-ink);text-decoration:none;font-weight:800;font-size:14px}
+.tdots{display:flex;justify-content:center;gap:6px;margin-top:10px}.tdots button{width:8px;height:8px;padding:0;border:0;border-radius:4px;background:var(--muted);opacity:.35;transition:width .2s,opacity .2s}.tdots button.on{width:22px;opacity:1;background:var(--ink)}
+.tgi{display:inline-flex;vertical-align:-.16em;margin-right:.22em}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:400px;height:66px;background:var(--nav);border-radius:33px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:0 8px;box-shadow:0 14px 30px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.nav button{border:0;background:none;color:var(--nav-ink);height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 12px/1 inherit;font-family:inherit;transition:.25s}
+.nav button span{display:none}.nav button.on{background:var(--nav-on);color:var(--nav-on-ink)}.nav button.on span{display:inline}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}.sh.on{display:flex}
+.sh .bx{width:100%;max-width:430px;background:var(--bg);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 18px 26px;animation:up .3s ease}@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sh .bx b{font-size:18px}.sh .pv{background:var(--surface);border-radius:16px;padding:12px 14px;font-size:14px;margin:12px 0 14px;white-space:pre-wrap}
+.sh label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}.sh .rw{display:flex;gap:8px}
+.sh input{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid rgba(128,128,128,.3);background:var(--surface);color:var(--ink);padding:0 14px;font:16px inherit;font-family:inherit}
+.sh .go{flex:none;display:flex;align-items:center;justify-content:center;padding:0 16px;height:46px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;opacity:.4;pointer-events:none}.sh .go.ok{opacity:1;pointer-events:auto}.sh .go.tg{background:#2aabee}.sh .go.wa{background:#25d366}
+.sh .nt{font-size:12px;color:var(--muted);margin-top:12px}.sh .x{float:right;border:0;background:none;color:var(--muted);font-size:22px;line-height:1}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;background:#111;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;transition:.3s;pointer-events:none;max-width:90%;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+.wide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin-top:12px;border:0;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;font-family:inherit}
+.wide.ghost{background:transparent;color:var(--muted);border:1px solid rgba(128,128,128,.3)}
+.credit{display:block;text-align:center;font-size:12px;color:var(--muted);text-decoration:none;margin:28px 0 0}.credit b{color:var(--ink);font-weight:700}
+.sh .go.big{width:100%;height:50px;margin-top:2px}
+.sh .go.mark{background:var(--ink);color:var(--bg);gap:6px;border:0;font-family:inherit}
+.r[data-p]{cursor:pointer}
+.stp{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px}.seg{display:flex;gap:6px;margin-top:12px;background:var(--surface);border-radius:14px;padding:4px}.seg button{flex:1;border:0;background:none;color:var(--muted);height:38px;border-radius:10px;font-weight:700;font-family:inherit;font-size:14px}.seg button.on{background:var(--ink);color:var(--bg)}
+</style>
+</head><body><div class="app" id="app"></div>
+<nav class="nav" id="nav"></nav><div class="toast" id="toast"></div>
+<div class="sh" id="sh"><div class="bx" id="shb"></div></div>
+<script>
+(function(){
+var D=DATA,$=function(s){return document.querySelector(s)};
+var mt=location.search.match(/[?&]t=(lime|gloss|night)/);if(mt)D.theme=mt[1];
+document.body.setAttribute('data-skin',D.theme||'lime');document.documentElement.style.background=getComputedStyle(document.body).getPropertyValue('--bg');
+if(location.search.indexOf('f=1')>-1){$('#app').style.paddingTop='58px';$('#nav').style.bottom='30px';$('#app').style.paddingBottom='140px'}
+var U=D.unit||'',SITE='https://svettutest.github.io/?p=';
+var S={add:[],done:{},part:{},ct:{},pay:[],owe:[],back:{}}; /* всё хранит агент в чате, приложение показывает только DATA */
+var I={menu:'<path d="M4 7h16M4 12h11M4 17h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',ref:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',ppl:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',msg:'<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/>',rules:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',chk:'<path d="M20 6 9 17l-5-5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'};
+function ic(n,w){return '<svg width="'+(w||22)+'" height="'+(w||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+I[n]+'</svg>'}
+var TG='<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.8l3.3-15.4c.3-1.3-.5-1.9-1.4-1.3z"/></svg>';
+var WA='<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 3.5c.4 0 .8.1 1 .6l1.4 3.3c.2.4.1.9-.2 1.2l-1.2 1.4c.9 1.9 2.4 3.4 4.3 4.3l1.4-1.2c.3-.3.8-.4 1.2-.2l3.3 1.4c.5.2.7.6.6 1.1-.3 2-2 3.6-4.1 3.6C8.6 19 5 15.4 5 9.7c0-3.2 1.3-6.2 1.6-6.2z"/></svg>';
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(x){var t=String(x==null?'':x).replace(/[\s ]/g,'').replace(',','.').match(/-?\d+(\.\d+)?/);return t?parseFloat(t[0]):0}
+function fmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function sum(n){return fmt(n)+(U?' '+U:'')}
+function ini(n){return String(n).split(/\s+/).map(function(w){return w.charAt(0)}).join('').slice(0,2).toUpperCase()}
+function tpl(n,v){return String(D.msg||'{имя}, привет! Напоминаю про {сумма}. Спасибо!').replace(/\{имя\}/g,n).replace(/\{сумма\}/g,v)}
+function link(p){var t=encodeURIComponent(p.text||'');if(p.tg)return 'https://t.me/'+String(p.tg).replace(/^@/,'')+'?text='+t;if(p.wa)return 'https://wa.me/'+String(p.wa).replace(/[^0-9]/g,'')+'?text='+t;return ''}
+function av(p,i,extra){return '<div class="av" style="--c:var(--av'+((i%5)+1)+')">'+e(p.initials||ini(p.name))+(extra||'')+'</div>'}
+function people(){return (D.quick.people||[]).concat(S.add).filter(function(p){return !S.done[p.name]}).map(function(p){var c=S.ct[p.name]||{},r={};for(var k in p)r[k]=p[k];if(c.tg)r.tg=c.tg;if(c.wa)r.wa=c.wa;if(S.part[p.name]!=null){r.badge=fmt(S.part[p.name]);r.text=tpl(p.name,sum(S.part[p.name]))}return r})}
+var TGL=function(w){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#29A9EB"/><g transform="translate(4.3 4.7) scale(.6)"><path fill="#fff" d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.8l3.3-15.4c.3-1.3-.5-1.9-1.4-1.3z"/></g></svg>'};
+function tgw(s){return String(s).replace(/Телеграм[а-я]*/g,function(m){return '<span class="tgi">'+TGL('1.1em')+'</span>'+m})}
+var TIC=['tg','<path d="M3 5h18v14H3z"/><path d="M3 9h18M7 13h6M7 16h4"/>','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','<path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/>','<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'],TPOS=null;
+var TAB=0,TIPS=[["Агент сам пишет тебе в Телеграм","Можно научить агента писать тебе в Телеграм и смотреть почту и календарь. Этому учим в модуле М1 на AI-Операторе."],["Сайт под твою услугу за вечер","Агент AI-сайты собирает продающий сайт без программистов. Это модуль М4 на AI-Операторе."],["Кому продать такого агента","Глубокое исследование находит нишу, клиента и его боль на данных. Учим в модуле М2."],["Предложение, от которого глупо отказаться","Упаковать агента в услугу с ценой и оффером по формуле Хормози. Это модуль М3."],["Рилсы, реклама и переписка до оплаты","Это делают 7 готовых агентов AI-Оператора: ставишь по инструкции и сразу работаешь."]];
+function render(){
+ var q=people(),h='';
+ var hv=D.hero.value,hl=D.hero.label;if(D.hero.auto){var t=0;q.forEach(function(p){t+=num(p.badge)});hv=fmt(t);hl=(D.hero.label||'Ждём')+' от '+q.length+' '+(q.length%10==1&&q.length%100!=11?'человека':'человек')}
+ h+='<div class="bar"><button class="ib" data-tab="3" aria-label="Правила">'+ic('menu')+'</button><div class="ttl"><b>'+e(D.agent)+'</b><span>'+e(D.subtitle)+'</span></div><button class="ib" data-shot="1" aria-label="Добавить">'+ic('plus')+'</button></div>';
+ var bl=(D.bills||[]).slice(0,2);if(D.hero.auto&&q.length){bl=q.slice().sort(function(a,b){return num(b.badge)-num(a.badge)}).slice(0,2).reverse().map(function(p){return {title:(D.bill||'Долг')+' · '+p.name,note:p.note||'',value:sum(num(p.badge))}})}
+ h+='<section class="tab'+(TAB==0?' on':'')+'"><div class="env'+(bl.length?'':' nob')+'">'+bl.map(function(b,i){return '<div class="bill b'+(i+1)+'"><b>'+e(b.title)+'</b><span class="nt">'+e(b.note)+'</span><span class="s">'+e(b.value)+'</span></div>'}).join('');
+ h+='<div class="pocket"><div class="glow"></div><div class="lb">'+e(hl)+'</div><div class="sum">'+e(hv)+'<small>'+e(U)+'</small></div><div class="row"><button class="pill" data-tab="2">'+ic('send',17)+' '+e(D.hero.button||'Напомнить всем')+'</button><button class="circ" data-say="Скажи голосом или кинь скрин в чат с Claude, и агент сам всё заполнит" aria-label="Обновить">'+ic('ref',18)+'</button><button class="circ" id="hide" aria-label="Скрыть суммы">'+ic('eye',18)+'</button></div></div></div>';
+ h+='<div class="h"><b>'+e(D.quick.title)+'</b><span>'+q.length+'</span></div><div class="quick"><a class="q add" data-shot="1"><div class="av">'+ic('plus',26)+'</div>Добавить</a><div class="sep"></div>';
+ h+=q.map(function(p,i){var ch=p.tg?'<span class="ch tg">'+TG+'</span>':(p.wa?'<span class="ch wa">'+WA+'</span>':'');return '<a class="q" data-p="'+e(p.name)+'">'+av(p,i,ch+(p.badge?'<span class="bd">'+e(p.badge)+'</span>':''))+e(p.name)+'</a>'}).join('')+'</div>';
+ var d0=new Date(2026,11,16),dn=Math.floor((new Date().setHours(0,0,0,0)-d0)/864e5),k=Math.max(0,Math.min(4,dn));
+ h+='<div class="h"><b>Что ещё умеет твой агент</b><span>'+(k+1)+' из 5</span></div><div class="tips" id="tips">'+TIPS.map(function(x,i){var icn=TIC[i]=='tg'?'<div class="ti tgb">'+TGL(30)+'</div>':'<div class="ti"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+TIC[i]+'</svg></div>';return '<div class="tc"><div class="dy">День '+(i+1)+(i==k?' <em>сегодня</em>':'')+'</div>'+icn+'<b>'+tgw(x[0])+'</b><p>'+tgw(x[1])+'</p><a href="'+SITE+'agent_den'+(i+1)+'" target="_blank" rel="noopener">Посмотреть, как это делается</a></div>'}).join('')+'</div><div class="tdots" id="tdots">'+TIPS.map(function(x,i){return '<button data-tip="'+i+'" aria-label="День '+(i+1)+'"></button>'}).join('')+'</div>';
+ var cs=(D.cards.items||[]).concat(S.pay.map(function(p){return {name:p.name,initials:ini(p.name),note:p.date+' · отмечено',value:'+'+sum(p.amount),plus:true}}).reverse());
+ h+='<div class="h"><b>'+e(D.cards.title)+'</b><span>'+cs.length+'</span></div><div class="cards">'+(cs.length?cs.map(function(c,i){return '<div class="card">'+av(c,i+2)+'<b>'+e(c.name)+'</b><div class="d">'+e(c.note)+'</div><div class="m '+(c.plus?'p':'n')+'">'+e(c.value)+'</div></div>'}).join(''):'<div class="card" style="width:100%"><div class="d">Пока пусто. Пришли агенту чек или скажи голосом, кто заплатил.</div></div>')+'</div>';
+ var ow=((D.owe&&D.owe.items)||[]).concat(S.owe).filter(function(r){return !S.back[r.name+' · '+r.value]});
+ if(ow.length)h+='<div class="h"><b>'+e((D.owe&&D.owe.title)||'Я должен')+'</b><span>'+ow.length+'</span></div><div class="rows">'+ow.map(function(r){return '<div class="r" data-back="'+e(r.name+' · '+r.value)+'"><div><div class="n">'+e(r.name)+'</div><div class="d">'+e(r.note||'')+'</div></div><span class="tag no">'+e(r.value)+'</span></div>'}).join('')+'</div>';
+ h+='</section>';
+ var li=(D.list.items||[]).map(function(r){var x={};for(var k2 in r)x[k2]=r[k2];var nm=r.name.split(' ')[0];if(S.done[r.name]||S.done[nm]){x.status='ok';x.pill=(D.done||'Готово').toLowerCase()}else if(S.part[r.name]!=null||S.part[nm]!=null){x.status='no';x.pill=sum(S.part[r.name]!=null?S.part[r.name]:S.part[nm])}return x});
+ S.add.forEach(function(p){li.push({name:p.name,note:'добавлен в приложении',status:S.done[p.name]?'ok':'no',pill:S.done[p.name]?(D.done||'Готово').toLowerCase():sum(S.part[p.name]!=null?S.part[p.name]:num(p.badge))})});
+ h+='<section class="tab'+(TAB==1?' on':'')+'"><div class="h"><b>'+e(D.list.title)+'</b><span>'+li.length+'</span></div><div class="rows">'+(li.length?li.map(function(r){return '<div class="r" data-p="'+e(r.name.split(' ')[0])+'"><div><div class="n">'+e(r.name)+'</div><div class="d">'+e(r.note)+'</div></div><span class="tag '+e(r.status)+'">'+e(r.pill)+'</span></div>'}).join(''):'<div class="r"><div class="d">Добавь кнопкой «+»: голосом, скрином или вручную.</div></div>')+'</div><button class="wide" data-shot="1">'+ic('plus',18)+' Добавить</button></section>';
+ var ms=q.filter(function(p){return p.text});
+ h+='<section class="tab'+(TAB==2?' on':'')+'"><div class="h"><b>Готовые сообщения</b><span>'+ms.length+'</span></div>'+(ms.length?ms.map(function(p){var l=link(p);return '<div class="msg"><div class="to">'+e(p.name)+(p.tg?' · '+tgw('Телеграм'):p.wa?' · WhatsApp':'')+'</div><p>'+e(p.text)+'</p>'+(l?'<a class="go '+(p.tg?'tg':'wa')+'" href="'+l+'" target="_blank" rel="noopener">Открыть чат с готовым текстом</a>':'<a class="go" data-p="'+e(p.name)+'">Добавить '+tgw('Телеграм')+' или WhatsApp</a>')+'</div>'}).join(''):'<div class="msg"><p>Сейчас никому писать не нужно.</p></div>')+'</section>';
+ h+='<section class="tab'+(TAB==3?' on':'')+'"><div class="h"><b>Правила агента</b><span>'+e(D.agent)+'</span></div><div class="rules"><b>'+e(D.agent)+'</b> · '+e(D.rules.what)+'<ul>'+D.rules.items.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul></div><div class="foot">Всё, что ты делаешь в приложении, уходит агенту в чат готовой строкой, и он обновляет приложение. Так чат и приложение всегда совпадают. Чтобы изменить правила, тоже напиши агенту.</div></section>';
+ h+='<a class="credit" href="'+SITE+'agent_app" target="_blank" rel="noopener">Создано при поддержке <b>AI-Оператор · Влад Ясько</b></a>';
+ $('#app').innerHTML=h;tipsInit(k);
+ var N=[['home','Главная'],['ppl','Люди'],['msg','Сообщения'],['rules','Правила']];
+ $('#nav').innerHTML=N.map(function(n,i){return '<button data-tab="'+i+'"'+(i==TAB?' class="on"':'')+'>'+ic(n[0])+'<span>'+n[1]+'</span></button>'}).join('');
+}
+function tipsInit(k){var t=$('#tips');if(!t)return;var cs=t.children;function act(){var c=t.scrollLeft+t.clientWidth/2,b=0,bd=1e9;for(var i=0;i<cs.length;i++){var m=cs[i].offsetLeft+cs[i].offsetWidth/2,d=Math.abs(m-c);if(d<bd){bd=d;b=i}}document.querySelectorAll('#tdots button').forEach(function(x,i){x.classList.toggle('on',i==b)})}
+ var go=TPOS!=null?TPOS:(cs[k].offsetLeft-(t.clientWidth-cs[k].offsetWidth)/2);t.scrollLeft=go;act();t.addEventListener('scroll',function(){TPOS=t.scrollLeft;act()},{passive:true})}
+function tab(i){TAB=i;render();window.scrollTo(0,0)}
+var toast=$('#toast');function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(function(){toast.classList.remove('on')},2400)}
+var sh=$('#sh'),cur=null;
+function close(){sh.classList.remove('on')}
+function openP(name){var p=people().filter(function(x){return x.name==name})[0];
+ if(!p){var all=(D.quick.people||[]).concat(S.add).filter(function(x){return x.name==name})[0];if(all&&S.done[name]){say(name+': уже отмечено');return}if(!all){say('Этого человека нет в списке напоминаний');return}p=all}
+ cur=p;var l=link(p),bn=num(p.badge);
+ $('#shb').innerHTML='<button class="x" data-close="1" aria-label="Закрыть">×</button><b>'+e(p.name)+'</b><div class="pv">'+e(p.text||'')+'</div>'+
+ (l?'<a class="go big '+(p.tg?'tg':'wa')+' ok" href="'+l+'" target="_blank" rel="noopener">Открыть '+(p.tg?'<span class="tgi">'+TGL('1.2em')+'</span>Телеграм':'WhatsApp')+' с этим текстом</a>':'')+
+ '<label>'+(l?'Сменить контакт':tgw('Ник в Телеграме')+' или номер WhatsApp')+'</label><div class="rw"><input id="ic" placeholder="@nik или +380…" autocomplete="off" autocapitalize="off" value="'+e(p.tg?'@'+p.tg:(p.wa||''))+'"><button class="go tg" id="gc">Записать</button></div>'+
+ '<label>'+e(D.done||'Оплатил')+': сколько</label><div class="rw"><input id="ia" inputmode="decimal" value="'+(bn?fmt(bn):'')+'"><button class="go ok mark" id="mk">'+ic('chk',18)+' Отметить</button></div>'+
+ '<div class="nt">Нажмёшь, и приложение даст готовую строку для агента. Вставь её в чат: агент запишет и обновит приложение. Если внесли меньше, остаток останется в напоминаниях.</div>';
+ upd();sh.classList.add('on')}
+function parseC(v){v=String(v||'').trim();var t=v.replace(/^@/,'').replace(/^https?:\/\/t\.me\//,'');if(/^[A-Za-z][A-Za-z0-9_]{3,}$/.test(t))return {tg:t};var w=v.replace(/[^0-9]/g,'');if(w.length>=9)return {wa:w};return null}
+function upd(){var c=parseC($('#ic')&&$('#ic').value),a=$('#gc');if(!a)return;a.classList.toggle('ok',!!c);a.classList.toggle('wa',!!(c&&c.wa));a.classList.toggle('tg',!(c&&c.wa))}
+var TXT='';function toChat(t){TXT=t;$('#shb').innerHTML='<button class="x" data-close="1" aria-label="Закрыть">×</button><b>Отправь агенту в чат</b><div class="pv" id="tc">'+e(t)+'</div><button class="go ok mark" id="cp" style="width:100%">'+ic('chk',18)+' Скопировать</button><div class="nt">Вставь эту строку в чат с агентом и отправь. Он запишет и обновит приложение, так чат и приложение всегда совпадают.</div>';sh.classList.add('on');copy(t)}
+function selTc(){try{var r=document.createRange();r.selectNodeContents($('#tc'));var g=getSelection();g.removeAllRanges();g.addRange(r)}catch(x){}say('Выдели строку и скопируй')}
+function copy(t){var ok=false;try{var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='0';a.style.opacity='0';document.body.appendChild(a);a.select();a.setSelectionRange(0,99999);ok=document.execCommand('copy');document.body.removeChild(a)}catch(x){}
+ if(ok){say('Скопировано. Вставь в чат с агентом');return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say('Скопировано. Вставь в чат с агентом')},selTc)}else selTc()}
+function openShot(){$('#shb').innerHTML='<button class="x" data-close="1" aria-label="Закрыть">×</button><b>Добавить деньги</b><div class="way"><div class="wt">'+ic('mic',18)+' Голосом или текстом</div><p>В чате с Claude, где открыто это приложение, нажми микрофон и скажи как есть: «Оля перевела 2 000», «Я должен Пете 500». Агент сам разберёт и добавит сюда.</p></div><div class="way"><div class="wt">'+ic('cam',18)+' Чек, квитанция или скрин</div><p>В том же чате: «+» → фото или камера. Агент сам поймёт, тебе заплатили, тебе должны или ты должен, и спросит, чьё это.</p></div><button class="go ok mark" data-addp="1" style="width:100%;margin-top:6px">Ввести вручную</button>';sh.classList.add('on')}
+var KIND='dolg';
+function openAdd(){cur=null;KIND='dolg';$('#shb').innerHTML='<button class="x" data-close="1" aria-label="Закрыть">×</button><b>Что это за деньги?</b><div class="seg"><button class="on" data-kind="dolg">Мне должны</button><button data-kind="prih">Мне заплатили</button><button data-kind="owe">Я должен</button></div><label>Сумма</label><div class="rw"><input id="na" inputmode="decimal" placeholder="3 400"></div><label>Кто</label><div class="rw"><input id="nn" placeholder="Имя" autocomplete="off"></div><label class="cl">Где ты с ним переписываешься</label><div class="rw cl"><input id="nc" placeholder="@ник в Телеграме или номер WhatsApp" autocomplete="off" autocapitalize="off"></div><div class="nt cl">Добавь ник или номер, и в приложении одной кнопкой откроется чат с ним с готовым напоминанием. Можно пропустить.</div><div class="rw" style="margin-top:14px"><button class="go ok mark" id="nadd" style="flex:1">Добавить</button></div>';sh.classList.add('on');setTimeout(function(){$('#na').focus()},100)}
+document.addEventListener('input',function(ev){if(ev.target.id=='ic')upd()});
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-tip],[data-close],[data-p],[data-addp],[data-shot],[data-kind],[data-back],[data-tab],[data-say],#hide,#mk,#gc,#nadd,#cp');if(!b){if(ev.target===sh)close();return}
+ if(b.dataset.tip!=null){var t=$('#tips'),c=t.children[+b.dataset.tip];t.scrollTo({left:c.offsetLeft-(t.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
+ else if(b.dataset.close){close()}
+ else if(b.dataset.p!=null){ev.preventDefault();openP(b.dataset.p)}
+ else if(b.dataset.shot){ev.preventDefault();openShot()}
+ else if(b.dataset.addp){ev.preventDefault();openAdd()}
+ else if(b.dataset.tab!=null){ev.preventDefault();tab(+b.dataset.tab)}
+ else if(b.dataset.say){ev.preventDefault();say(b.dataset.say)}
+ else if(b.id=='gc'){var c=parseC($('#ic').value);if(!c){say('Впиши @ник или номер');return}toChat('Контакт '+cur.name+': '+(c.tg?'@'+c.tg:'+'+c.wa))}
+ else if(b.id=='cp'){copy(TXT)}
+ else if(b.id=='mk'){var a=num($('#ia').value);if(!a){say('Впиши сумму');return}toChat('Оплата от '+cur.name+': '+sum(a))}
+ else if(b.id=='nadd'){var n=$('#nn').value.trim(),am=num($('#na').value),c2=parseC($('#nc').value);if(!am){say('Впиши сумму');return}if(!n){say('Впиши, кто это');return}
+  var ct=c2?'. Контакт: '+(c2.tg?'@'+c2.tg:'+'+c2.wa):'';
+  toChat(KIND=='prih'?'Мне заплатили: '+n+', '+sum(am):KIND=='owe'?'Я должен: '+n+', '+sum(am):'Мне должны: '+n+', '+sum(am)+ct)}
+ else if(b.dataset&&b.dataset.kind){KIND=b.dataset.kind;document.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.cl').forEach(function(x){x.style.display=KIND=='owe'?'none':''})}
+ else if(b.dataset.back!=null){ev.preventDefault();toChat('Я отдал долг: '+b.dataset.back)}
+ else if(b.id=='hide'){var on=document.body.classList.toggle('hid');document.querySelectorAll('.sum,.bd,.s,.m').forEach(function(x){x.style.filter=on?'blur(7px)':''})}
+});
+render();
+})();
+</script>
+</body></html>
